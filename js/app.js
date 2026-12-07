@@ -1,0 +1,567 @@
+/**
+ * 记账 · 界面层
+ * 原生 DOM + 事件委托，无框架、无构建步骤。
+ */
+import {
+  CATEGORIES, PALETTE, APP_VERSION,
+  addEntry, updateEntry, deleteEntry, getEntry, clearAll,
+  allEntries, byMonth, dayGroups, monthStats, categoryBreakdown, trend,
+  exportJSON, importJSON, load,
+  todayISO, todayMonth, shiftMonthKey, monthLabelCN, dayLabelCN,
+  fmtMoney, parseAmountToCents, categoryOf
+} from './store.js';
+
+const $ = (sel, root = document) => root.querySelector(sel);
+
+const state = {
+  view: 'list',
+  month: todayMonth(),
+  statsMonth: todayMonth(),
+  firstName: true,
+  draft: { type: 'expense', category: 'food', amount: '', date: todayISO(), note: '' },
+  editingId: null
+};
+
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => (
+  { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
+));
+
+/* ---------------- 轻提示 ---------------- */
+let toastTimer = 0;
+function toast(msg) {
+  const el = $('#toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 1900);
+}
+
+/* ---------------- 顶栏 / 导航 ---------------- */
+function renderChrome() {
+  const titles = { list: '明细', stats: '统计', me: '我的' };
+  $('#topbarTitle').textContent = titles[state.view];
+  $('#view-list').hidden = state.view !== 'list';
+  $('#view-stats').hidden = state.view !== 'stats';
+  $('#view-me').hidden = state.view !== 'me';
+  $('#fab').hidden = state.view === 'me';
+  for (const btn of document.querySelectorAll('.tab')) {
+    btn.classList.toggle('is-active', btn.dataset.view === state.view);
+  }
+}
+
+/* ---------------- 明细 ---------------- */
+function entryRow(e) {
+  const cat = categoryOf(e.type, e.category);
+  const income = e.type === 'income';
+  return `
+    <button class="entry" type="button" data-id="${esc(e.id)}">
+      <span class="entry-emoji">${cat.emoji}</span>
+      <span class="entry-main">
+        <span class="entry-name">${esc(cat.name)}</span>
+        ${e.note ? `<span class="entry-note">${esc(e.note)}</span>` : ''}
+      </span>
+      <span class="entry-amount ${income ? 'income' : 'expense'}">${income ? '+' : '-'}${fmtMoney(e.amountCents)}</span>
+    </button>`;
+}
+
+function renderList() {
+  const { income, expense, balance } = monthStats(state.month);
+  const groups = dayGroups(state.month);
+  const canNext = state.month < todayMonth();
+
+  const head = `
+    <div class="monthbar">
+      <button class="month-nav-btn" type="button" data-nav="prev" aria-label="上个月">‹</button>
+      <div class="month-label">${monthLabelCN(state.month)}</div>
+      <button class="month-nav-btn" type="button" data-nav="next" aria-label="下个月" ${canNext ? '' : 'disabled'}>›</button>
+    </div>
+    <div class="card summary">
+      <div class="summary-cell">
+        <div class="summary-k">收入</div>
+        <div class="summary-v income">${fmtMoney(income)}</div>
+      </div>
+      <div class="summary-cell">
+        <div class="summary-k">支出</div>
+        <div class="summary-v expense">${fmtMoney(expense)}</div>
+      </div>
+      <div class="summary-cell">
+        <div class="summary-k">结余</div>
+        <div class="summary-v">${fmtMoney(balance)}</div>
+      </div>
+    </div>`;
+
+  if (groups.length === 0) {
+    $('#view-list').innerHTML = head + `
+      <div class="empty">
+        <span class="empty-emoji">🧾</span>
+        <div class="empty-title">这个月还没有记录</div>
+        <div class="empty-sub">点右下角的 ＋ 记第一笔<br>支持支出与收入，数据只存在这台手机里</div>
+      </div>`;
+    bindListNav();
+    return;
+  }
+
+  const body = groups.map((g) => `
+    <div class="day-group">
+      <div class="day-head">
+        <span>${dayLabelCN(g.date)}</span>
+        <span class="day-sum">${g.expense ? `支出 ${fmtMoney(g.expense)}` : ''}${g.expense && g.income ? ' · ' : ''}${g.income ? `收入 ${fmtMoney(g.income)}` : ''}</span>
+      </div>
+      <div class="entry-list">${g.items.map(entryRow).join('')}</div>
+    </div>`).join('');
+
+  $('#view-list').innerHTML = head + body;
+  bindListNav();
+}
+
+function bindListNav() {
+  for (const btn of document.querySelectorAll('#view-list [data-nav]')) {
+    btn.addEventListener('click', () => {
+      const delta = btn.dataset.nav === 'prev' ? -1 : 1;
+      const next = shiftMonthKey(state.month, delta);
+      if (next > todayMonth()) return;
+      state.month = next;
+      renderList();
+    });
+  }
+}
+
+/* ---------------- 统计 ---------------- */
+function donutSVG(breakdown) {
+  const R = 70;
+  const C = 2 * Math.PI * R;
+  let offset = 0;
+  const rings = breakdown.items.map((item, i) => {
+    const len = Math.max(item.pct * C, 0);
+    const color = PALETTE[i % PALETTE.length];
+    const dash = `${len} ${Math.max(C - len, 0)}`;
+    const html = `<circle cx="84" cy="84" r="${R}" stroke="${color}"
+      stroke-dasharray="${dash}" stroke-dashoffset="${-offset}"></circle>`;
+    offset += len;
+    return html;
+  }).join('');
+
+  const has = breakdown.items.length > 0;
+  return `
+    <svg class="donut" viewBox="0 0 168 168" role="img" aria-label="分类占比">
+      <circle cx="84" cy="84" r="${R}" stroke="var(--sep)"></circle>
+      ${has ? rings : ''}
+    </svg>`;
+}
+
+function renderStats() {
+  const { income, expense, balance } = monthStats(state.statsMonth);
+  const bd = categoryBreakdown(state.statsMonth, 'expense');
+  const canNext = state.statsMonth < todayMonth();
+  const rows = bd.items.slice(0, 9).map((item, i) => `
+    <div class="legend-row">
+      <span class="legend-dot" style="background:${PALETTE[i % PALETTE.length]}"></span>
+      <span class="legend-name">${item.emoji} ${esc(item.name)}</span>
+      <span class="legend-pct">${Math.round(item.pct * 100)}%</span>
+      <span class="legend-amt">${fmtMoney(item.amount)}</span>
+    </div>`).join('');
+
+  const tr = trend(6, state.statsMonth);
+  const max = Math.max(...tr.map((t) => t.expense), 1);
+  const bars = tr.map((t) => {
+    const h = Math.max(Math.round((t.expense / max) * 92), t.expense ? 6 : 3);
+    return `
+    <div class="trend-col ${t.month === state.statsMonth ? 'is-current' : ''}">
+      <div class="trend-bar" style="height:${h}px"></div>
+      <div class="trend-label">${t.label}</div>
+    </div>`;
+  }).join('');
+
+  $('#view-stats').innerHTML = `
+    <div class="monthbar">
+      <button class="month-nav-btn" type="button" data-nav="prev" aria-label="上个月">‹</button>
+      <div class="month-label">${monthLabelCN(state.statsMonth)}</div>
+      <button class="month-nav-btn" type="button" data-nav="next" aria-label="下个月" ${canNext ? '' : 'disabled'}>›</button>
+    </div>
+
+    <div class="card stats-card">
+      <div class="stats-head">
+        <span class="stats-title">支出构成</span>
+        <span class="stats-total">合计 ${fmtMoney(expense)}</span>
+      </div>
+      ${bd.items.length === 0 ? `
+        <div class="empty" style="padding:32px 0 28px">
+          <div class="empty-title">本月还没有支出</div>
+          <div class="empty-sub">记几笔之后这里会出现分类占比</div>
+        </div>` : `
+        <div class="donut-wrap">${donutSVG(bd)}</div>
+        <div class="legend">${rows}</div>`}
+    </div>
+
+    <div class="card stats-card">
+      <div class="stats-head">
+        <span class="stats-title">收支概览</span>
+        <span class="stats-total">结余 ${fmtMoney(balance)}</span>
+      </div>
+      <div class="legend">
+        <div class="legend-row">
+          <span class="legend-dot" style="background:var(--income)"></span>
+          <span class="legend-name">收入</span>
+          <span class="legend-amt" style="color:var(--income)">+${fmtMoney(income)}</span>
+        </div>
+        <div class="legend-row">
+          <span class="legend-dot" style="background:var(--expense)"></span>
+          <span class="legend-name">支出</span>
+          <span class="legend-amt" style="color:var(--expense)">-${fmtMoney(expense)}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card stats-card">
+      <div class="stats-head">
+        <span class="stats-title">近 6 个月支出</span>
+      </div>
+      <div class="trend">${bars}</div>
+    </div>`;
+
+  for (const btn of document.querySelectorAll('#view-stats [data-nav]')) {
+    btn.addEventListener('click', () => {
+      const delta = btn.dataset.nav === 'prev' ? -1 : 1;
+      const next = shiftMonthKey(state.statsMonth, delta);
+      if (next > todayMonth()) return;
+      state.statsMonth = next;
+      renderStats();
+    });
+  }
+}
+
+/* ---------------- 我的 ---------------- */
+function renderMe() {
+  const total = allEntries().length;
+  $('#view-me').innerHTML = `
+    <div class="group-title">数据</div>
+    <div class="setting-group">
+      <button class="setting-row" type="button" data-action="export">
+        <span class="setting-icon">⬇️</span>
+        <span class="setting-label">导出备份</span>
+        <span class="setting-value">JSON</span>
+      </button>
+      <button class="setting-row" type="button" data-action="import">
+        <span class="setting-icon">⬆️</span>
+        <span class="setting-label">导入备份</span>
+        <span class="setting-value">合并</span>
+      </button>
+      <button class="setting-row danger" type="button" data-action="clear">
+        <span class="setting-icon">🗑️</span>
+        <span class="setting-label">清空全部记录</span>
+        <span class="setting-value">${total} 笔</span>
+      </button>
+    </div>
+
+    <div class="group-title">关于</div>
+    <div class="setting-group">
+      <div class="setting-row">
+        <span class="setting-icon">📱</span>
+        <span class="setting-label">添加到主屏幕</span>
+        <span class="setting-value">Safari 分享菜单</span>
+      </div>
+      <div class="setting-row">
+        <span class="setting-icon">🔒</span>
+        <span class="setting-label">存储方式</span>
+        <span class="setting-value">仅本机</span>
+      </div>
+      <div class="setting-row">
+        <span class="setting-icon">ℹ️</span>
+        <span class="setting-label">版本</span>
+        <span class="setting-value">${APP_VERSION}</span>
+      </div>
+    </div>
+
+    <div class="card about-box">
+      所有账目只保存在这台设备的浏览器存储里，不上传任何服务器。
+      换手机或清理浏览器数据前，请先用「导出备份」保存一份 JSON 文件。
+    </div>`;
+}
+
+/* ---------------- 记一笔 / 编辑 ---------------- */
+function formatDisplayAmount(str) {
+  if (!str) return '0.00';
+  if (str === '.') return '0.';
+  const [i, d] = str.split('.');
+  const intPart = (i || '0').replace(/^0+(?=\d)/, '');
+  const pretty = Number(intPart || '0').toLocaleString('en-US');
+  return d === undefined ? pretty : `${pretty}.${d}`;
+}
+
+function renderSheet() {
+  const d = state.draft;
+  $('#sheetTitle').textContent = state.editingId ? '编辑' : '记一笔';
+  $('#btnDelete').hidden = !state.editingId;
+  $('#amountValue').textContent = formatDisplayAmount(d.amount);
+  $('#fDate').value = d.date;
+  $('#fNote').value = d.note;
+
+  for (const btn of document.querySelectorAll('#typeSeg button')) {
+    btn.classList.toggle('is-active', btn.dataset.type === d.type);
+  }
+
+  $('#catGrid').innerHTML = CATEGORIES[d.type].map((c) => `
+    <button class="cat ${c.id === d.category ? 'is-active' : ''}" type="button" data-cat="${c.id}">
+      <span class="cat-emoji">${c.emoji}</span><span>${c.name}</span>
+    </button>`).join('');
+}
+
+function pressKey(key) {
+  const cur = state.draft.amount;
+  let next = cur;
+  if (key === 'del') {
+    next = cur.slice(0, -1);
+  } else if (key === '.') {
+    if (cur.includes('.')) return;
+    next = cur === '' ? '0.' : `${cur}.`;
+  } else {
+    if (!/^\d$/.test(key)) return;
+    if (cur.includes('.')) {
+      const [, dec] = cur.split('.');
+      if (dec.length >= 2) return;
+    } else {
+      const intPart = cur.replace(/^0+(?=\d)/, '');
+      if (intPart.length >= 9) return;
+    }
+    next = cur === '0' ? key : cur + key;
+  }
+  state.draft.amount = next;
+  $('#amountValue').textContent = formatDisplayAmount(next);
+}
+
+function openSheet(entry) {
+  if (entry) {
+    state.editingId = entry.id;
+    state.draft = {
+      type: entry.type,
+      category: entry.category,
+      amount: (entry.amountCents / 100).toFixed(2),
+      date: entry.date,
+      note: entry.note || ''
+    };
+  } else {
+    state.editingId = null;
+    state.draft = {
+      type: 'expense',
+      category: CATEGORIES.expense[0].id,
+      amount: '',
+      date: state.month === todayMonth() ? todayISO() : `${state.month}-01`,
+      note: ''
+    };
+  }
+  renderSheet();
+  const sheet = $('#sheet');
+  sheet.hidden = false;
+  requestAnimationFrame(() => sheet.classList.add('open'));
+}
+
+function closeSheet() {
+  const sheet = $('#sheet');
+  sheet.classList.remove('open');
+  setTimeout(() => {
+    sheet.hidden = true;
+    state.editingId = null;
+  }, 280);
+}
+
+function saveSheet() {
+  const d = state.draft;
+  const cents = parseAmountToCents(d.amount);
+  if (cents <= 0) {
+    toast('请先输入金额');
+    return;
+  }
+  try {
+    if (state.editingId) {
+      updateEntry(state.editingId, {
+        type: d.type, amountCents: cents, category: d.category, note: d.note.trim(), date: d.date
+      });
+    } else {
+      addEntry({
+        type: d.type, amountCents: cents, category: d.category, note: d.note.trim(), date: d.date
+      });
+    }
+  } catch (err) {
+    toast(err.message || '保存失败');
+    return;
+  }
+  state.month = d.date.slice(0, 7);
+  closeSheet();
+  renderList();
+  if (state.view === 'stats') renderStats();
+  toast(state.editingId ? '已更新' : '已记下');
+}
+
+/* ---------------- 数据操作 ---------------- */
+async function doExport() {
+  const text = exportJSON();
+  const stamp = todayISO().replace(/-/g, '');
+  const name = `记账备份-${stamp}.json`;
+  try {
+    // iOS 上「分享文件」比 a[download] 可靠，优先用系统分享面板
+    const file = new File([text], name, { type: 'application/json' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      await navigator.share({ files: [file], title: name });
+      toast('备份已生成');
+      return;
+    }
+    const blob = new Blob([text], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    toast('备份已生成');
+  } catch (err) {
+    if (err && err.name === 'AbortError') return;
+    toast('导出失败，可以试试用桌面浏览器打开');
+  }
+}
+
+function doImport() {
+  $('#importFile').value = '';
+  $('#importFile').click();
+}
+
+function handleImportFile(file) {
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const added = importJSON(String(reader.result || ''));
+      renderMe();
+      renderList();
+      renderStats();
+      toast(added > 0 ? `已导入 ${added} 笔` : '没有新的记录');
+    } catch (err) {
+      toast(err.message || '导入失败');
+    }
+  };
+  reader.onerror = () => toast('读取文件失败');
+  reader.readAsText(file);
+}
+
+/* ---------------- 事件 ---------------- */
+function initEvents() {
+  document.addEventListener('click', (e) => {
+    const tab = e.target.closest('.tab');
+    if (tab) {
+      state.view = tab.dataset.view;
+      renderChrome();
+      if (state.view === 'list') renderList();
+      if (state.view === 'stats') renderStats();
+      if (state.view === 'me') renderMe();
+      return;
+    }
+
+    if (e.target.closest('#fab')) {
+      openSheet(null);
+      return;
+    }
+
+    if (e.target.closest('#btnCancel') || e.target.closest('[data-close]')) {
+      closeSheet();
+      return;
+    }
+
+    if (e.target.closest('#btnSave')) {
+      saveSheet();
+      return;
+    }
+
+    if (e.target.closest('#btnDelete')) {
+      const ok = globalThis.confirm?.('删除这笔记录？');
+      if (!ok || !state.editingId) return;
+      deleteEntry(state.editingId);
+      closeSheet();
+      renderList();
+      renderStats();
+      toast('已删除');
+      return;
+    }
+
+    const typeBtn = e.target.closest('#typeSeg button');
+    if (typeBtn) {
+      const type = typeBtn.dataset.type;
+      if (state.draft.type !== type) {
+        state.draft.type = type;
+        state.draft.category = CATEGORIES[type][0].id;
+        renderSheet();
+      }
+      return;
+    }
+
+    const catBtn = e.target.closest('#catGrid .cat');
+    if (catBtn) {
+      state.draft.category = catBtn.dataset.cat;
+      renderSheet();
+      return;
+    }
+
+    const keyBtn = e.target.closest('#keypad button');
+    if (keyBtn) {
+      pressKey(keyBtn.dataset.key);
+      return;
+    }
+
+    const row = e.target.closest('.entry[data-id]');
+    if (row) {
+      const entry = getEntry(row.dataset.id);
+      if (entry) openSheet(entry);
+      return;
+    }
+
+    const action = e.target.closest('[data-action]')?.dataset.action;
+    if (action === 'export') return void doExport();
+    if (action === 'import') return doImport();
+    if (action === 'clear') {
+      const ok = globalThis.confirm?.(`将删除全部 ${allEntries().length} 笔记录，且无法恢复。确定吗？`);
+      if (!ok) return;
+      clearAll();
+      renderMe();
+      renderList();
+      renderStats();
+      toast('已清空');
+    }
+  });
+
+  $('#fDate').addEventListener('change', (e) => {
+    if (e.target.value) state.draft.date = e.target.value;
+  });
+  $('#fNote').addEventListener('input', (e) => { state.draft.note = e.target.value; });
+  $('#importFile').addEventListener('change', (e) => handleImportFile(e.target.files?.[0]));
+
+  // 桌面浏览器预览时可用键盘输入
+  document.addEventListener('keydown', (e) => {
+    if ($('#sheet').hidden) return;
+    if (e.key === 'Escape') return closeSheet();
+    if (e.key === 'Backspace') { e.preventDefault(); return pressKey('del'); }
+    if (e.key === 'Enter') { e.preventDefault(); return saveSheet(); }
+    if (/^\d$/.test(e.key) || e.key === '.') pressKey(e.key);
+  });
+
+  window.addEventListener('scroll', () => {
+    $('#topbar').classList.toggle('is-scrolled', window.scrollY > 4);
+  }, { passive: true });
+}
+
+/* ---------------- 启动 ---------------- */
+function boot() {
+  load();
+  renderChrome();
+  renderList();
+  renderStats();
+  renderMe();
+  initEvents();
+
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    });
+  }
+}
+
+boot();

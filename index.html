@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>记账</title>
+<meta name="description" content="本地优先的极简记账 App，支持分类统计、导入导出，可添加到 iOS 主屏幕离线使用。">
+<meta name="theme-color" content="#F2F2F7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="记账">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icons/icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+<link rel="stylesheet" href="./css/style.css">
+</head>
+<body>
+
+<header id="topbar" class="topbar">
+  <div id="topbarTitle" class="topbar-title">明细</div>
+</header>
+
+<main id="main">
+  <section id="view-list" class="view" aria-label="明细"></section>
+  <section id="view-stats" class="view" aria-label="统计" hidden></section>
+  <section id="view-me" class="view" aria-label="我的" hidden></section>
+</main>
+
+<button id="fab" class="fab" type="button" aria-label="记一笔">＋</button>
+
+<nav id="tabbar" class="tabbar" aria-label="主导航">
+  <button class="tab is-active" type="button" data-view="list">
+    <span class="tab-icon" aria-hidden="true">☰</span><span class="tab-label">明细</span>
+  </button>
+  <button class="tab" type="button" data-view="stats">
+    <span class="tab-icon" aria-hidden="true">◔</span><span class="tab-label">统计</span>
+  </button>
+  <button class="tab" type="button" data-view="me">
+    <span class="tab-icon" aria-hidden="true">☺</span><span class="tab-label">我的</span>
+  </button>
+</nav>
+
+<!-- 记一笔 / 编辑 面板 -->
+<div id="sheet" class="sheet" hidden>
+  <div class="sheet-backdrop" data-close="1"></div>
+  <div class="sheet-panel" role="dialog" aria-modal="true" aria-label="记一笔">
+    <header class="sheet-head">
+      <button id="btnCancel" class="link" type="button">取消</button>
+      <strong id="sheetTitle">记一笔</strong>
+      <button id="btnDelete" class="link link-danger" type="button" hidden>删除</button>
+    </header>
+
+    <div class="seg" id="typeSeg">
+      <button type="button" data-type="expense" class="is-active">支出</button>
+      <button type="button" data-type="income">收入</button>
+    </div>
+
+    <div class="amount-row">
+      <span class="amount-cur">¥</span><span id="amountValue" class="amount-value">0.00</span>
+    </div>
+
+    <div id="catGrid" class="cat-grid"></div>
+
+    <div class="fields">
+      <label class="field">
+        <span>日期</span>
+        <input type="date" id="fDate">
+      </label>
+      <label class="field">
+        <span>备注</span>
+        <input type="text" id="fNote" maxlength="60" placeholder="可选" autocomplete="off">
+      </label>
+    </div>
+
+    <div class="keypad" id="keypad">
+      <button type="button" data-key="1">1</button>
+      <button type="button" data-key="2">2</button>
+      <button type="button" data-key="3">3</button>
+      <button type="button" data-key="4">4</button>
+      <button type="button" data-key="5">5</button>
+      <button type="button" data-key="6">6</button>
+      <button type="button" data-key="7">7</button>
+      <button type="button" data-key="8">8</button>
+      <button type="button" data-key="9">9</button>
+      <button type="button" data-key=".">.</button>
+      <button type="button" data-key="0">0</button>
+      <button type="button" data-key="del" class="key-fn" aria-label="删除一位">⌫</button>
+    </div>
+
+    <button id="btnSave" class="primary" type="button">保存</button>
+  </div>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<input id="importFile" type="file" accept="application/json,.json" hidden>
+
+<script type="module" src="./js/app.js"></script>
+</body>
+</html>
