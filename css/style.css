@@ -251,7 +251,7 @@ button, input { font-family: inherit; }
   padding: 46px 20px 54px;
   color: var(--muted);
 }
-.empty .empty-emoji { font-size: 40px; display: block; margin-bottom: 12px; opacity: 0.85; }
+.empty .empty-icon { display: block; width: fit-content; margin: 0 auto 14px; color: var(--muted); opacity: 0.9; }
 .empty .empty-title { font-size: 16px; font-weight: 600; color: var(--text); margin-bottom: 6px; }
 .empty .empty-sub { font-size: 13.5px; line-height: 1.6; }
 
@@ -325,7 +325,9 @@ button, input { font-family: inherit; }
 }
 .setting-row:last-child { border-bottom: none; }
 .setting-row:active { background: var(--press); }
-.setting-icon { font-size: 18px; width: 24px; text-align: center; }
+.setting-icon { flex: none; width: 24px; display: grid; place-items: center; color: var(--muted); }
+.setting-row.danger .setting-icon { color: var(--expense); }
+.ic { flex: none; display: block; }
 .setting-label { flex: 1; }
 .setting-value { color: var(--muted); font-size: 14px; }
 .setting-row.danger .setting-label { color: var(--expense); }
@@ -386,7 +388,8 @@ button, input { font-family: inherit; }
   padding: 0;
 }
 .tab.is-active { color: var(--accent); }
-.tab-icon { font-size: 19px; line-height: 1; }
+.tab-icon { display: flex; align-items: center; justify-content: center; height: 22px; }
+.tab-icon svg { width: 22px; height: 22px; display: block; }
 .tab-label { letter-spacing: 0.01em; }
 
 /* ---------- 面板 ---------- */

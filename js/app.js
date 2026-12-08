@@ -22,6 +22,21 @@ const state = {
   editingId: null
 };
 
+
+/* ---------------- 线性图标（与底部工具栏同一风格） ---------------- */
+const ICON_PATHS = {
+  receipt: '<path d="M6 3h12v16.2l-2.5-1.7-2.5 1.7-2.5-1.7-2.5 1.7z"/><path d="M9 7.5h6M9 11h4.5"/>',
+  download: '<path d="M12 4v10.5"/><path d="M8 11l4 4 4-4"/><path d="M5 19h14"/>',
+  upload: '<path d="M12 15.5V5"/><path d="M8 8.5l4-4 4 4"/><path d="M5 19h14"/>',
+  trash: '<path d="M4 7h16"/><path d="M9.5 7V4.5h5V7"/><path d="M6.5 7l.9 12.2h9.2L17.5 7"/>',
+  home: '<path d="M4 10.8 12 4l8 6.8V20H4z"/><path d="M10 20v-5h4v5"/>',
+  lock: '<rect x="5" y="10.5" width="14" height="9.5" rx="2.5"/><path d="M8.2 10.5V8a3.8 3.8 0 0 1 7.6 0v2.5"/>',
+  info: '<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5"/><path d="M12 7.9h.01"/>'
+};
+function icon(name, size = 22) {
+  return `<svg class="ic" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON_PATHS[name] || ''}</svg>`;
+}
+
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => (
   { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
 ));
@@ -93,7 +108,7 @@ function renderList() {
   if (groups.length === 0) {
     $('#view-list').innerHTML = head + `
       <div class="empty">
-        <span class="empty-emoji">🧾</span>
+        <span class="empty-icon">${icon('receipt', 44)}</span>
         <div class="empty-title">这个月还没有记录</div>
         <div class="empty-sub">点右下角的 ＋ 记第一笔<br>支持支出与收入，数据只存在这台手机里</div>
       </div>`;
@@ -237,17 +252,17 @@ function renderMe() {
     <div class="group-title">数据</div>
     <div class="setting-group">
       <button class="setting-row" type="button" data-action="export">
-        <span class="setting-icon">⬇️</span>
+        <span class="setting-icon">${icon('download', 20)}</span>
         <span class="setting-label">导出备份</span>
         <span class="setting-value">JSON</span>
       </button>
       <button class="setting-row" type="button" data-action="import">
-        <span class="setting-icon">⬆️</span>
+        <span class="setting-icon">${icon('upload', 20)}</span>
         <span class="setting-label">导入备份</span>
         <span class="setting-value">合并</span>
       </button>
       <button class="setting-row danger" type="button" data-action="clear">
-        <span class="setting-icon">🗑️</span>
+        <span class="setting-icon">${icon('trash', 20)}</span>
         <span class="setting-label">清空全部记录</span>
         <span class="setting-value">${total} 笔</span>
       </button>
@@ -256,17 +271,17 @@ function renderMe() {
     <div class="group-title">关于</div>
     <div class="setting-group">
       <div class="setting-row">
-        <span class="setting-icon">📱</span>
+        <span class="setting-icon">${icon('home', 20)}</span>
         <span class="setting-label">添加到主屏幕</span>
         <span class="setting-value">Safari 分享菜单</span>
       </div>
       <div class="setting-row">
-        <span class="setting-icon">🔒</span>
+        <span class="setting-icon">${icon('lock', 20)}</span>
         <span class="setting-label">存储方式</span>
         <span class="setting-value">仅本机</span>
       </div>
       <div class="setting-row">
-        <span class="setting-icon">ℹ️</span>
+        <span class="setting-icon">${icon('info', 20)}</span>
         <span class="setting-label">版本</span>
         <span class="setting-value">${APP_VERSION}</span>
       </div>
