@@ -1,5 +1,5 @@
 /**
- * 记账 · 界面层
+ * Ledger · 界面层
  * 原生 DOM + 事件委托，无框架、无构建步骤。
  */
 import {
@@ -8,8 +8,9 @@ import {
   allEntries, byMonth, dayGroups, monthStats, categoryBreakdown, trend,
   exportJSON, importJSON, load,
   todayISO, todayMonth, shiftMonthKey, monthLabel, dayLabel,
-  fmtMoney, parseAmountToCents, categoryOf
+  fmtMoney, parseAmountToCents, categoryOf, categoryName
 } from './store.js';
+import { LANGS, getLang, setLang, t } from './i18n.js';
 
 const $ = (sel, root = document) => root.querySelector(sel);
 
@@ -17,11 +18,9 @@ const state = {
   view: 'list',
   month: todayMonth(),
   statsMonth: todayMonth(),
-  firstName: true,
   draft: { type: 'expense', category: 'food', amount: '', date: todayISO(), note: '' },
   editingId: null
 };
-
 
 /* ---------------- 线性图标（与底部工具栏同一风格） ---------------- */
 const ICON_PATHS = {
@@ -31,7 +30,8 @@ const ICON_PATHS = {
   trash: '<path d="M4 7h16"/><path d="M9.5 7V4.5h5V7"/><path d="M6.5 7l.9 12.2h9.2L17.5 7"/>',
   home: '<path d="M4 10.8 12 4l8 6.8V20H4z"/><path d="M10 20v-5h4v5"/>',
   lock: '<rect x="5" y="10.5" width="14" height="9.5" rx="2.5"/><path d="M8.2 10.5V8a3.8 3.8 0 0 1 7.6 0v2.5"/>',
-  info: '<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5"/><path d="M12 7.9h.01"/>'
+  info: '<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5"/><path d="M12 7.9h.01"/>',
+  globe: '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17"/><path d="M12 3.5c2.6 2.5 2.6 14.5 0 17"/><path d="M12 3.5c-2.6 2.5-2.6 14.5 0 17"/>'
 };
 function icon(name, size = 22) {
   return `<svg class="ic" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON_PATHS[name] || ''}</svg>`;
@@ -53,7 +53,7 @@ function toast(msg) {
 
 /* ---------------- 顶栏 / 导航 ---------------- */
 function renderChrome() {
-  const titles = { list: 'Entries', stats: 'Stats', me: 'Me' };
+  const titles = { list: t('tabEntries'), stats: t('tabStats'), me: t('tabMe') };
   $('#topbarTitle').textContent = titles[state.view];
   $('#view-list').hidden = state.view !== 'list';
   $('#view-stats').hidden = state.view !== 'stats';
@@ -66,13 +66,14 @@ function renderChrome() {
 
 /* ---------------- 明细 ---------------- */
 function entryRow(e) {
+  const lang = getLang();
   const cat = categoryOf(e.type, e.category);
   const income = e.type === 'income';
   return `
     <button class="entry" type="button" data-id="${esc(e.id)}">
       <span class="entry-emoji">${cat.emoji}</span>
       <span class="entry-main">
-        <span class="entry-name">${esc(cat.name)}</span>
+        <span class="entry-name">${esc(categoryName(cat, lang))}</span>
         ${e.note ? `<span class="entry-note">${esc(e.note)}</span>` : ''}
       </span>
       <span class="entry-amount ${income ? 'income' : 'expense'}">${income ? '+' : '-'}${fmtMoney(e.amountCents)}</span>
@@ -80,27 +81,28 @@ function entryRow(e) {
 }
 
 function renderList() {
+  const lang = getLang();
   const { income, expense, balance } = monthStats(state.month);
   const groups = dayGroups(state.month);
   const canNext = state.month < todayMonth();
 
   const head = `
     <div class="monthbar">
-      <button class="month-nav-btn" type="button" data-nav="prev" aria-label="Previous month">‹</button>
-      <div class="month-label">${monthLabel(state.month)}</div>
-      <button class="month-nav-btn" type="button" data-nav="next" aria-label="Next month" ${canNext ? '' : 'disabled'}>›</button>
+      <button class="month-nav-btn" type="button" data-nav="prev" aria-label="${t('prevMonth')}">‹</button>
+      <div class="month-label">${monthLabel(state.month, lang)}</div>
+      <button class="month-nav-btn" type="button" data-nav="next" aria-label="${t('nextMonth')}" ${canNext ? '' : 'disabled'}>›</button>
     </div>
     <div class="card summary">
       <div class="summary-cell">
-        <div class="summary-k">Income</div>
+        <div class="summary-k">${t('income')}</div>
         <div class="summary-v income">${fmtMoney(income)}</div>
       </div>
       <div class="summary-cell">
-        <div class="summary-k">Expense</div>
+        <div class="summary-k">${t('expense')}</div>
         <div class="summary-v expense">${fmtMoney(expense)}</div>
       </div>
       <div class="summary-cell">
-        <div class="summary-k">Net</div>
+        <div class="summary-k">${t('net')}</div>
         <div class="summary-v">${fmtMoney(balance)}</div>
       </div>
     </div>`;
@@ -109,7 +111,7 @@ function renderList() {
     $('#view-list').innerHTML = head + `
       <div class="empty">
         <span class="empty-icon">${icon('receipt', 44)}</span>
-        <div class="empty-title">No entries this month</div>
+        <div class="empty-title">${t('noEntries')}</div>
       </div>`;
     bindListNav();
     return;
@@ -118,8 +120,8 @@ function renderList() {
   const body = groups.map((g) => `
     <div class="day-group">
       <div class="day-head">
-        <span>${dayLabel(g.date)}</span>
-        <span class="day-sum">${g.expense ? `Spent ${fmtMoney(g.expense)}` : ''}${g.expense && g.income ? ' · ' : ''}${g.income ? `Received ${fmtMoney(g.income)}` : ''}</span>
+        <span>${dayLabel(g.date, lang)}</span>
+        <span class="day-sum">${g.expense ? t('spent', { v: fmtMoney(g.expense) }) : ''}${g.expense && g.income ? ' · ' : ''}${g.income ? t('received', { v: fmtMoney(g.income) }) : ''}</span>
       </div>
       <div class="entry-list">${g.items.map(entryRow).join('')}</div>
     </div>`).join('');
@@ -157,50 +159,51 @@ function donutSVG(breakdown) {
 
   const has = breakdown.items.length > 0;
   return `
-    <svg class="donut" viewBox="0 0 168 168" role="img" aria-label="Share by category">
+    <svg class="donut" viewBox="0 0 168 168" role="img" aria-label="${t('shareByCategory')}">
       <circle cx="84" cy="84" r="${R}" stroke="var(--sep)"></circle>
       ${has ? rings : ''}
     </svg>`;
 }
 
 function renderStats() {
+  const lang = getLang();
   const { income, expense, balance } = monthStats(state.statsMonth);
   const bd = categoryBreakdown(state.statsMonth, 'expense');
   const canNext = state.statsMonth < todayMonth();
   const rows = bd.items.slice(0, 9).map((item, i) => `
     <div class="legend-row">
       <span class="legend-dot" style="background:${PALETTE[i % PALETTE.length]}"></span>
-      <span class="legend-name">${item.emoji} ${esc(item.name)}</span>
+      <span class="legend-name">${item.emoji} ${esc(categoryName(item, lang))}</span>
       <span class="legend-pct">${Math.round(item.pct * 100)}%</span>
       <span class="legend-amt">${fmtMoney(item.amount)}</span>
     </div>`).join('');
 
-  const tr = trend(6, state.statsMonth);
-  const max = Math.max(...tr.map((t) => t.expense), 1);
-  const bars = tr.map((t) => {
-    const h = Math.max(Math.round((t.expense / max) * 92), t.expense ? 6 : 3);
+  const tr = trend(6, state.statsMonth, lang);
+  const max = Math.max(...tr.map((x) => x.expense), 1);
+  const bars = tr.map((x) => {
+    const h = Math.max(Math.round((x.expense / max) * 92), x.expense ? 6 : 3);
     return `
-    <div class="trend-col ${t.month === state.statsMonth ? 'is-current' : ''}">
+    <div class="trend-col ${x.month === state.statsMonth ? 'is-current' : ''}">
       <div class="trend-bar" style="height:${h}px"></div>
-      <div class="trend-label">${t.label}</div>
+      <div class="trend-label">${x.label}</div>
     </div>`;
   }).join('');
 
   $('#view-stats').innerHTML = `
     <div class="monthbar">
-      <button class="month-nav-btn" type="button" data-nav="prev" aria-label="Previous month">‹</button>
-      <div class="month-label">${monthLabel(state.statsMonth)}</div>
-      <button class="month-nav-btn" type="button" data-nav="next" aria-label="Next month" ${canNext ? '' : 'disabled'}>›</button>
+      <button class="month-nav-btn" type="button" data-nav="prev" aria-label="${t('prevMonth')}">‹</button>
+      <div class="month-label">${monthLabel(state.statsMonth, lang)}</div>
+      <button class="month-nav-btn" type="button" data-nav="next" aria-label="${t('nextMonth')}" ${canNext ? '' : 'disabled'}>›</button>
     </div>
 
     <div class="card stats-card">
       <div class="stats-head">
-        <span class="stats-title">Spending by category</span>
-        <span class="stats-total">Total ${fmtMoney(expense)}</span>
+        <span class="stats-title">${t('spendingByCategory')}</span>
+        <span class="stats-total">${t('total', { v: fmtMoney(expense) })}</span>
       </div>
       ${bd.items.length === 0 ? `
         <div class="empty" style="padding:32px 0 28px">
-          <div class="empty-title">No spending yet</div>
+          <div class="empty-title">${t('noSpending')}</div>
         </div>` : `
         <div class="donut-wrap">${donutSVG(bd)}</div>
         <div class="legend">${rows}</div>`}
@@ -208,18 +211,18 @@ function renderStats() {
 
     <div class="card stats-card">
       <div class="stats-head">
-        <span class="stats-title">Income &amp; expense</span>
-        <span class="stats-total">Net ${fmtMoney(balance)}</span>
+        <span class="stats-title">${t('overview')}</span>
+        <span class="stats-total">${t('netLine', { v: fmtMoney(balance) })}</span>
       </div>
       <div class="legend">
         <div class="legend-row">
           <span class="legend-dot" style="background:var(--income)"></span>
-          <span class="legend-name">Income</span>
+          <span class="legend-name">${t('income')}</span>
           <span class="legend-amt" style="color:var(--income)">+${fmtMoney(income)}</span>
         </div>
         <div class="legend-row">
           <span class="legend-dot" style="background:var(--expense)"></span>
-          <span class="legend-name">Expense</span>
+          <span class="legend-name">${t('expense')}</span>
           <span class="legend-amt" style="color:var(--expense)">-${fmtMoney(expense)}</span>
         </div>
       </div>
@@ -227,7 +230,7 @@ function renderStats() {
 
     <div class="card stats-card">
       <div class="stats-head">
-        <span class="stats-title">Spending, last 6 months</span>
+        <span class="stats-title">${t('last6')}</span>
       </div>
       <div class="trend">${bars}</div>
     </div>`;
@@ -246,49 +249,55 @@ function renderStats() {
 /* ---------------- 我的 ---------------- */
 function renderMe() {
   const total = allEntries().length;
+  const lang = getLang();
+  const langButtons = LANGS.map((l) => `
+    <button type="button" class="lang-opt ${l.id === lang ? 'is-on' : ''}" data-lang="${l.id}">${l.label}</button>`).join('');
+
   $('#view-me').innerHTML = `
-    <div class="group-title">Data</div>
+    <div class="group-title">${t('data')}</div>
     <div class="setting-group">
       <button class="setting-row" type="button" data-action="export">
         <span class="setting-icon">${icon('download', 20)}</span>
-        <span class="setting-label">Export backup</span>
+        <span class="setting-label">${t('exportBackup')}</span>
         <span class="setting-value">JSON</span>
       </button>
       <button class="setting-row" type="button" data-action="import">
         <span class="setting-icon">${icon('upload', 20)}</span>
-        <span class="setting-label">Import backup</span>
-        <span class="setting-value">Merge</span>
+        <span class="setting-label">${t('importBackup')}</span>
+        <span class="setting-value">${t('merge')}</span>
       </button>
       <button class="setting-row danger" type="button" data-action="clear">
         <span class="setting-icon">${icon('trash', 20)}</span>
-        <span class="setting-label">Clear all entries</span>
-        <span class="setting-value">${total} entries</span>
+        <span class="setting-label">${t('clearAll')}</span>
+        <span class="setting-value">${t('entriesCount', { n: total })}</span>
       </button>
     </div>
 
-    <div class="group-title">About</div>
+    <div class="group-title">${t('about')}</div>
     <div class="setting-group">
       <div class="setting-row">
+        <span class="setting-icon">${icon('globe', 20)}</span>
+        <span class="setting-label">${t('language')}</span>
+        <span class="lang-seg">${langButtons}</span>
+      </div>
+      <div class="setting-row">
         <span class="setting-icon">${icon('home', 20)}</span>
-        <span class="setting-label">Add to Home Screen</span>
-        <span class="setting-value">Safari share menu</span>
+        <span class="setting-label">${t('addToHome')}</span>
+        <span class="setting-value">${t('safariShare')}</span>
       </div>
       <div class="setting-row">
         <span class="setting-icon">${icon('lock', 20)}</span>
-        <span class="setting-label">Storage</span>
-        <span class="setting-value">This device</span>
+        <span class="setting-label">${t('storage')}</span>
+        <span class="setting-value">${t('thisDevice')}</span>
       </div>
       <div class="setting-row">
         <span class="setting-icon">${icon('info', 20)}</span>
-        <span class="setting-label">Version</span>
+        <span class="setting-label">${t('version')}</span>
         <span class="setting-value">${APP_VERSION}</span>
       </div>
     </div>
 
-    <div class="card about-box">
-      Everything is kept in this browser only — nothing is uploaded anywhere.
-      Export a JSON backup before switching phones or clearing browser data.
-    </div>`;
+    <div class="card about-box">${t('aboutText')}</div>`;
 }
 
 /* ---------------- 记一笔 / 编辑 ---------------- */
@@ -303,11 +312,13 @@ function formatDisplayAmount(str) {
 
 function renderSheet() {
   const d = state.draft;
-  $('#sheetTitle').textContent = state.editingId ? 'Edit entry' : 'New entry';
+  const lang = getLang();
+  $('#sheetTitle').textContent = state.editingId ? t('editEntry') : t('newEntry');
   $('#btnDelete').hidden = !state.editingId;
   $('#amountValue').textContent = formatDisplayAmount(d.amount);
   $('#fDate').value = d.date;
   $('#fNote').value = d.note;
+  $('#fNote').placeholder = t('notePlaceholder');
 
   for (const btn of document.querySelectorAll('#typeSeg button')) {
     btn.classList.toggle('is-active', btn.dataset.type === d.type);
@@ -315,7 +326,7 @@ function renderSheet() {
 
   $('#catGrid').innerHTML = CATEGORIES[d.type].map((c) => `
     <button class="cat ${c.id === d.category ? 'is-active' : ''}" type="button" data-cat="${c.id}">
-      <span class="cat-emoji">${c.emoji}</span><span>${c.name}</span>
+      <span class="cat-emoji">${c.emoji}</span><span>${categoryName(c, lang)}</span>
     </button>`).join('');
 }
 
@@ -381,7 +392,7 @@ function saveSheet() {
   const d = state.draft;
   const cents = parseAmountToCents(d.amount);
   if (cents <= 0) {
-    toast('Enter an amount first');
+    toast(t('enterAmount'));
     return;
   }
   try {
@@ -395,27 +406,29 @@ function saveSheet() {
       });
     }
   } catch (err) {
-    toast(err.message || 'Could not save');
+    toast(err && err.message ? err.message : t('saveFailed'));
     return;
   }
+  const wasEditing = !!state.editingId;
   state.month = d.date.slice(0, 7);
+  if (state.view === 'stats') state.statsMonth = state.month;
   closeSheet();
   renderList();
   if (state.view === 'stats') renderStats();
-  toast(state.editingId ? 'Updated' : 'Saved');
+  toast(wasEditing ? t('updated') : t('saved'));
 }
 
 /* ---------------- 数据操作 ---------------- */
 async function doExport() {
   const text = exportJSON();
   const stamp = todayISO().replace(/-/g, '');
-  const name = `ledger-backup-${stamp}.json`;
+  const name = t('backupFileName', { date: stamp });
   try {
     // iOS 上「分享文件」比 a[download] 可靠，优先用系统分享面板
     const file = new File([text], name, { type: 'application/json' });
     if (navigator.canShare && navigator.canShare({ files: [file] })) {
       await navigator.share({ files: [file], title: name });
-      toast('Backup created');
+      toast(t('backupCreated'));
       return;
     }
     const blob = new Blob([text], { type: 'application/json' });
@@ -427,10 +440,10 @@ async function doExport() {
     a.click();
     a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 4000);
-    toast('Backup created');
+    toast(t('backupCreated'));
   } catch (err) {
     if (err && err.name === 'AbortError') return;
-    toast('Export failed — try a desktop browser');
+    toast(t('exportFailed'));
   }
 }
 
@@ -448,18 +461,47 @@ function handleImportFile(file) {
       renderMe();
       renderList();
       renderStats();
-      toast(added > 0 ? `Imported ${added} entries` : 'Nothing new to import');
+      toast(added > 0 ? t('importedCount', { n: added }) : t('nothingNew'));
     } catch (err) {
-      toast(err.message || 'Import failed');
+      toast(err && err.message ? err.message : t('importFailed'));
     }
   };
-  reader.onerror = () => toast('Could not read the file');
+  reader.onerror = () => toast(t('readFailed'));
   reader.readAsText(file);
+}
+
+/* ---------------- 语言 ---------------- */
+function applyStaticI18n() {
+  document.documentElement.lang = getLang() === 'zh' ? 'zh-CN' : 'en';
+  document.title = t('appTitle');
+  for (const el of document.querySelectorAll('[data-i18n]')) {
+    el.textContent = t(el.dataset.i18n);
+  }
+  for (const el of document.querySelectorAll('[data-i18n-placeholder]')) {
+    el.placeholder = t(el.dataset.i18nPlaceholder);
+  }
+}
+
+function switchLang(id) {
+  if (id === getLang()) return;
+  setLang(id);
+  applyStaticI18n();
+  renderChrome();
+  renderList();
+  renderStats();
+  renderMe();
+  if (!$('#sheet').hidden) renderSheet();
 }
 
 /* ---------------- 事件 ---------------- */
 function initEvents() {
   document.addEventListener('click', (e) => {
+    const langBtn = e.target.closest('.lang-opt');
+    if (langBtn) {
+      switchLang(langBtn.dataset.lang);
+      return;
+    }
+
     const tab = e.target.closest('.tab');
     if (tab) {
       state.view = tab.dataset.view;
@@ -486,13 +528,13 @@ function initEvents() {
     }
 
     if (e.target.closest('#btnDelete')) {
-      const ok = globalThis.confirm?.('Delete this entry?');
+      const ok = globalThis.confirm?.(t('deleteEntryConfirm'));
       if (!ok || !state.editingId) return;
       deleteEntry(state.editingId);
       closeSheet();
       renderList();
       renderStats();
-      toast('Deleted');
+      toast(t('deleted'));
       return;
     }
 
@@ -531,13 +573,13 @@ function initEvents() {
     if (action === 'export') return void doExport();
     if (action === 'import') return doImport();
     if (action === 'clear') {
-      const ok = globalThis.confirm?.(`Delete all ${allEntries().length} entries? This can't be undone.`);
+      const ok = globalThis.confirm?.(t('clearConfirm', { n: allEntries().length }));
       if (!ok) return;
       clearAll();
       renderMe();
       renderList();
       renderStats();
-      toast('Cleared');
+      toast(t('cleared'));
     }
   });
 
@@ -564,6 +606,8 @@ function initEvents() {
 /* ---------------- 启动 ---------------- */
 function boot() {
   load();
+  setLang(getLang());
+  applyStaticI18n();
   renderChrome();
   renderList();
   renderStats();

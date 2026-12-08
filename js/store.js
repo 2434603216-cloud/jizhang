@@ -5,26 +5,26 @@
  */
 
 export const STORAGE_KEY = 'jizhang.v1';
-export const APP_VERSION = '1.1.0';
+export const APP_VERSION = '1.2.0';
 
 export const CATEGORIES = {
   expense: [
-    { id: 'food', name: 'Food', emoji: '🍜' },
-    { id: 'traffic', name: 'Transport', emoji: '🚌' },
-    { id: 'shopping', name: 'Shopping', emoji: '🛍️' },
-    { id: 'housing', name: 'Housing', emoji: '🏠' },
-    { id: 'fun', name: 'Fun', emoji: '🎮' },
-    { id: 'health', name: 'Health', emoji: '💊' },
-    { id: 'study', name: 'Study', emoji: '📚' },
-    { id: 'gift', name: 'Gifts', emoji: '🧧' },
-    { id: 'other', name: 'Other', emoji: '✨' }
+    { id: 'food', name: 'Food', nameZh: '餐饮', emoji: '🍜' },
+    { id: 'traffic', name: 'Transport', nameZh: '交通', emoji: '🚌' },
+    { id: 'shopping', name: 'Shopping', nameZh: '购物', emoji: '🛍️' },
+    { id: 'housing', name: 'Housing', nameZh: '居住', emoji: '🏠' },
+    { id: 'fun', name: 'Fun', nameZh: '娱乐', emoji: '🎮' },
+    { id: 'health', name: 'Health', nameZh: '医疗', emoji: '💊' },
+    { id: 'study', name: 'Study', nameZh: '学习', emoji: '📚' },
+    { id: 'gift', name: 'Gifts', nameZh: '人情', emoji: '🧧' },
+    { id: 'other', name: 'Other', nameZh: '其他', emoji: '✨' }
   ],
   income: [
-    { id: 'salary', name: 'Salary', emoji: '💰' },
-    { id: 'bonus', name: 'Bonus', emoji: '🎁' },
-    { id: 'invest', name: 'Investments', emoji: '📈' },
-    { id: 'parttime', name: 'Side gig', emoji: '💼' },
-    { id: 'other-in', name: 'Other', emoji: '✨' }
+    { id: 'salary', name: 'Salary', nameZh: '工资', emoji: '💰' },
+    { id: 'bonus', name: 'Bonus', nameZh: '奖金', emoji: '🎁' },
+    { id: 'invest', name: 'Investments', nameZh: '理财', emoji: '📈' },
+    { id: 'parttime', name: 'Side gig', nameZh: '兼职', emoji: '💼' },
+    { id: 'other-in', name: 'Other', nameZh: '其他', emoji: '✨' }
   ]
 };
 
@@ -34,7 +34,12 @@ for (const type of ['expense', 'income']) {
 }
 
 export function categoryOf(type, id) {
-  return CATEGORY_LOOKUP.get(`${type}:${id}`) || { id, name: id, emoji: '✨' };
+  return CATEGORY_LOOKUP.get(`${type}:${id}`) || { id, name: id, nameZh: id, emoji: '✨' };
+}
+
+/** 按当前语言取分类名 */
+export function categoryName(cat, lang = 'en') {
+  return lang === 'zh' ? (cat.nameZh || cat.name) : cat.name;
 }
 
 /** 环形图 / 排行配色：取 CSS 变量，随浅色/深色主题自动切换 */
@@ -72,22 +77,24 @@ export function shiftMonthKey(monthKey, delta) {
   return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}`;
 }
 
-export function monthLabel(monthKey) {
+export function monthLabel(monthKey, lang = 'en') {
   const [y, m] = monthKey.split('-').map(Number);
-  return `${MONTHS[m - 1]} ${y}`;
+  return lang === 'zh' ? `${y}年${m}月` : `${MONTHS[m - 1]} ${y}`;
 }
 
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
-export function dayLabel(isoDate) {
+export function dayLabel(isoDate, lang = 'en') {
   const [y, m, d] = isoDate.split('-').map(Number);
   const date = new Date(y, m - 1, d);
   const today = todayISO();
   const yesterday = todayISO(new Date(Date.now() - 86400000));
-  let label = `${WEEKDAYS[date.getDay()]}, ${MONTHS[m - 1]} ${d}`;
-  if (isoDate === today) label = `Today · ${label}`;
-  else if (isoDate === yesterday) label = `Yesterday · ${label}`;
+  const zh = lang === 'zh';
+  const week = zh ? ['周日', '周一', '周二', '周三', '周四', '周五', '周六'] : WEEKDAYS;
+  let label = zh ? `${m}月${d}日 ${week[date.getDay()]}` : `${week[date.getDay()]}, ${MONTHS[m - 1]} ${d}`;
+  if (isoDate === today) label = `${zh ? '今天' : 'Today'} · ${label}`;
+  else if (isoDate === yesterday) label = `${zh ? '昨天' : 'Yesterday'} · ${label}`;
   return label;
 }
 
@@ -265,12 +272,13 @@ export function categoryBreakdown(monthKey, type = 'expense') {
 }
 
 /** 最近 count 个月（含 endMonth），按时间正序 */
-export function trend(count = 6, endMonth = todayMonth()) {
+export function trend(count = 6, endMonth = todayMonth(), lang = 'en') {
   const out = [];
   for (let i = count - 1; i >= 0; i--) {
     const key = shiftMonthKey(endMonth, -i);
     const st = monthStats(key);
-    out.push({ month: key, label: MONTHS[Number(key.slice(5)) - 1], income: st.income, expense: st.expense });
+    const mm = Number(key.slice(5));
+    out.push({ month: key, label: lang === 'zh' ? `${mm}月` : MONTHS[mm - 1], income: st.income, expense: st.expense });
   }
   return out;
 }

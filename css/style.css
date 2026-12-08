@@ -336,6 +336,29 @@ button, input { font-family: inherit; }
 .setting-row:active { background: var(--press); }
 .setting-icon { flex: none; width: 24px; display: grid; place-items: center; color: var(--muted); }
 .setting-row.danger .setting-icon { color: var(--expense); }
+.lang-seg {
+  display: flex;
+  gap: 2px;
+  background: var(--card-2);
+  border-radius: 9px;
+  padding: 3px;
+}
+.lang-opt {
+  border: none;
+  background: none;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1;
+  padding: 6px 10px;
+  border-radius: 7px;
+  cursor: pointer;
+}
+.lang-opt.is-on {
+  background: var(--card);
+  color: var(--text);
+  font-weight: 600;
+  box-shadow: 0 1px 3px var(--press-strong);
+}
 .ic { flex: none; display: block; }
 .setting-label { flex: 1; }
 .setting-value { color: var(--muted); font-size: 14px; }

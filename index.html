@@ -47,13 +47,13 @@
 
 <nav id="tabbar" class="tabbar" aria-label="Main navigation">
   <button class="tab is-active" type="button" data-view="list">
-    <span class="tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h11M4 17h16"/></svg></span><span class="tab-label">Entries</span>
+    <span class="tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h11M4 17h16"/></svg></span><span class="tab-label" data-i18n="tabEntries">Entries</span>
   </button>
   <button class="tab" type="button" data-view="stats">
-    <span class="tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M12 4v8h8"/></svg></span><span class="tab-label">Stats</span>
+    <span class="tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M12 4v8h8"/></svg></span><span class="tab-label" data-i18n="tabStats">Stats</span>
   </button>
   <button class="tab" type="button" data-view="me">
-    <span class="tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.6" r="3.2"/><path d="M5.6 19.4c0-3.3 2.9-5.6 6.4-5.6s6.4 2.3 6.4 5.6"/></svg></span><span class="tab-label">Me</span>
+    <span class="tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.6" r="3.2"/><path d="M5.6 19.4c0-3.3 2.9-5.6 6.4-5.6s6.4 2.3 6.4 5.6"/></svg></span><span class="tab-label" data-i18n="tabMe">Me</span>
   </button>
 </nav>
 
@@ -62,14 +62,14 @@
   <div class="sheet-backdrop" data-close="1"></div>
   <div class="sheet-panel" role="dialog" aria-modal="true" aria-label="New entry">
     <header class="sheet-head">
-      <button id="btnCancel" class="link" type="button">Cancel</button>
-      <strong id="sheetTitle">New entry</strong>
-      <button id="btnDelete" class="link link-danger" type="button" hidden>Delete</button>
+      <button id="btnCancel" class="link" type="button" data-i18n="cancel">Cancel</button>
+      <strong id="sheetTitle" data-i18n="newEntry">New entry</strong>
+      <button id="btnDelete" class="link link-danger" type="button" data-i18n="delete" hidden>Delete</button>
     </header>
 
     <div class="seg" id="typeSeg">
-      <button type="button" data-type="expense" class="is-active">Expense</button>
-      <button type="button" data-type="income">Income</button>
+      <button type="button" data-type="expense" class="is-active" data-i18n="expense">Expense</button>
+      <button type="button" data-type="income" data-i18n="income">Income</button>
     </div>
 
     <div class="amount-row">
@@ -80,12 +80,12 @@
 
     <div class="fields">
       <label class="field">
-        <span>Date</span>
+        <span data-i18n="date">Date</span>
         <input type="date" id="fDate">
       </label>
       <label class="field">
-        <span>Note</span>
-        <input type="text" id="fNote" maxlength="60" placeholder="Optional" autocomplete="off">
+        <span data-i18n="note">Note</span>
+        <input type="text" id="fNote" maxlength="60" placeholder="Optional" data-i18n-placeholder="notePlaceholder" autocomplete="off">
       </label>
     </div>
 
@@ -104,7 +104,7 @@
       <button type="button" data-key="del" class="key-fn" aria-label="Delete digit">⌫</button>
     </div>
 
-    <button id="btnSave" class="primary" type="button">Save</button>
+    <button id="btnSave" class="primary" type="button" data-i18n="save">Save</button>
   </div>
 </div>
 

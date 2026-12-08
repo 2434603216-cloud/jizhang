@@ -1,11 +1,12 @@
 /* 记账 · Service Worker：离线可用（需 HTTPS 或 localhost 才会注册） */
-const CACHE = 'jizhang-v12';
+const CACHE = 'jizhang-v13';
 const ASSETS = [
   './',
   './index.html',
   './css/style.css',
   './js/app.js',
   './js/store.js',
+  './js/i18n.js',
   './manifest.webmanifest',
   './icons/icon-180.png',
   './icons/icon-192.png',
