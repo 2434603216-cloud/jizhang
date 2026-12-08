@@ -95,3 +95,17 @@ button { font: inherit; color: inherit; border: none; background: none; cursor: 
 .vc .pad button { height: 48px; font-size: 22px; border-radius: 10px; }
 .vc .pad button:active { background: var(--press); }
 .vc .save { height: 50px; border-radius: 14px; background: var(--accent); color: var(--accent-contrast); font-size: 16px; font-weight: 650; }
+
+/* ---------- A 的衍生：底部大保存 + 弱化备注 ---------- */
+.va .bigsave {
+  width: 100%; height: 52px; margin-top: auto;
+  border-radius: 14px; background: var(--accent); color: var(--accent-contrast);
+  font-size: 17px; font-weight: 650;
+}
+.va .note-hint { text-align: center; color: var(--muted); font-size: 13.5px; margin-top: -4px; }
+.va .note-chip {
+  align-self: center; color: var(--muted); font-size: 13.5px;
+  background: var(--card-2); border-radius: 100px; padding: 6px 14px;
+}
+.va .row .ghost { color: var(--muted); }
+.va .row .ghost::after { content: "  ›"; opacity: .5; }
