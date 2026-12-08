@@ -742,3 +742,6 @@ button, .entry, .cat, .tab, .keypad button { touch-action: manipulation; }
   background: none;
   padding: 0;
 }
+
+/* ---------- 实心饼图 ---------- */
+.pie { width: 100%; max-width: 190px; height: auto; display: block; margin: 0 auto; }

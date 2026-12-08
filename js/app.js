@@ -47,6 +47,11 @@ function icon(name, size = 22) {
   return `<svg class="ic" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON_PATHS[name] || ''}</svg>`;
 }
 
+function polar(cx, cy, r, deg) {
+  const rad = (deg - 90) * Math.PI / 180;
+  return [cx + r * Math.cos(rad), cy + r * Math.sin(rad)];
+}
+
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => (
   { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
 ));
@@ -153,26 +158,32 @@ function bindListNav() {
 }
 
 /* ---------------- 统计 ---------------- */
-function donutSVG(breakdown) {
-  const R = 70;
-  const C = 2 * Math.PI * R;
-  let offset = 0;
-  const rings = breakdown.items.map((item, i) => {
-    const len = Math.max(item.pct * C, 0);
-    const color = PALETTE[i % PALETTE.length];
-    const dash = `${len} ${Math.max(C - len, 0)}`;
-    const html = `<circle cx="84" cy="84" r="${R}" style="stroke:${color}"
-      stroke-dasharray="${dash}" stroke-dashoffset="${-offset}"></circle>`;
-    offset += len;
-    return html;
+function pieSVG(breakdown) {
+  const cx = 84, cy = 84, r = 70;
+  const items = breakdown.items;
+  const total = items.reduce((sum, item) => sum + item.pct, 0) || 1;
+  const label = t('shareByCategory');
+
+  if (items.length === 1) {
+    return `<svg class="pie" viewBox="0 0 168 168" role="img" aria-label="${label}">
+      <circle cx="${cx}" cy="${cy}" r="${r}" fill="var(--chart-1)" stroke="var(--card)" stroke-width="2"></circle>
+    </svg>`;
+  }
+
+  let cursor = 0;
+  const slices = items.map((item, i) => {
+    const sweep = (item.pct / total) * 360;
+    const a0 = cursor;
+    const a1 = cursor + sweep;
+    cursor = a1;
+    const [x0, y0] = polar(cx, cy, r, a0);
+    const [x1, y1] = polar(cx, cy, r, a1);
+    const large = sweep > 180 ? 1 : 0;
+    return `<path d="M${cx} ${cy} L${x0.toFixed(2)} ${y0.toFixed(2)} A${r} ${r} 0 ${large} 1 ${x1.toFixed(2)} ${y1.toFixed(2)} Z"
+      fill="var(--chart-${(i % 9) + 1})" stroke="var(--card)" stroke-width="2"></path>`;
   }).join('');
 
-  const has = breakdown.items.length > 0;
-  return `
-    <svg class="donut" viewBox="0 0 168 168" role="img" aria-label="${t('shareByCategory')}">
-      <circle cx="84" cy="84" r="${R}" stroke="var(--sep)"></circle>
-      ${has ? rings : ''}
-    </svg>`;
+  return `<svg class="pie" viewBox="0 0 168 168" role="img" aria-label="${label}">${slices}</svg>`;
 }
 
 function renderStats() {
@@ -215,7 +226,7 @@ function renderStats() {
         <div class="empty" style="padding:32px 0 28px">
           <div class="empty-title">${t('noSpending')}</div>
         </div>` : `
-        <div class="donut-wrap">${donutSVG(bd)}</div>
+        <div class="donut-wrap">${pieSVG(bd)}</div>
         <div class="legend">${rows}</div>`}
     </div>
 
