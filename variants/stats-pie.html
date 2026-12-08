@@ -5,12 +5,12 @@
   * { box-sizing: border-box; }
   .theme-light {
     --bg: #F5F2EA; --card: #FBF9F3; --card-2: #EFEBE1; --text: #2A2721; --muted: #6E685C;
-    --accent: #96632F; --sep: rgba(42,39,33,.12);
+    --sep: rgba(42,39,33,.12);
     --c1: #4A5B78; --c2: #3E6B52; --c3: #8A6A3B;
   }
   .theme-dark {
     --bg: #0E131A; --card: #151B23; --card-2: #1B222C; --text: #E6E9EE; --muted: #99A3B2;
-    --accent: #8FA8C9; --sep: rgba(230,233,238,.12);
+    --sep: rgba(230,233,238,.12);
     --c1: #93A7C4; --c2: #82B79C; --c3: #C4A472;
   }
   body {
@@ -30,7 +30,7 @@
   .head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
   .head b { font-size: 13px; }
   .head span { font-size: 11px; color: var(--muted); }
-  .pie { display: block; margin: 2px auto 4px; }
+  .pie svg { display: block; margin: 2px auto 4px; }
   .legend { margin-top: 4px; }
   .row { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-top: 0.5px solid var(--sep); font-size: 12px; }
   .dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
@@ -40,141 +40,91 @@
 </style>
 </head><body>
 <h1>实心饼图 · 三个方向</h1>
-<p class="sub">同样数据（Transit 124 / Shopping 88 / Eating 37），不挖空，浅色与深色并排。</p>
+<p class="sub">完整圆盘切成扇形、中间不挖孔。浅色与深色并排。</p>
 
-<!-- A 纯实心 -->
 <div class="opt">
   <h2>A · 纯实心饼图</h2>
-  <p>切片之间留 2px 缝，最接近系统的「饼图」。</p>
+  <p>切片之间留 2px 缝隙，最干净。</p>
   <div class="pair">
-    <div class="panel theme-light"><div class="tag">浅色</div>
-      <div class="cardx">
-        <div class="head"><b>Spending by category</b><span>Total 249.00</span></div>
-        <svg class="pie" width="156" height="156" viewBox="0 0 140 140">
-          <g stroke="var(--card)" stroke-width="2">
-            <path d="M70 70 L70 12 A58 58 0 0 1 70 128 Z" fill="var(--c1)"/>
-            <path d="M70 70 L70 128 A58 58 0 0 1 104.1 23.1 Z" fill="var(--c2)"/>
-            <path d="M70 70 L104.1 23.1 A58 58 0 0 1 70 12 Z" fill="var(--c3)"/>
-          </g>
-        </svg>
-        <div class="legend">
-          <div class="row"><span class="dot" style="background:var(--c1)"></span><span class="name">Transit</span><span class="pct">50%</span><span class="amt">124.00</span></div>
-          <div class="row"><span class="dot" style="background:var(--c2)"></span><span class="name">Shopping</span><span class="pct">35%</span><span class="amt">88.00</span></div>
-          <div class="row"><span class="dot" style="background:var(--c3)"></span><span class="name">Eating</span><span class="pct">15%</span><span class="amt">37.00</span></div>
-        </div>
-      </div>
-    </div>
-    <div class="panel theme-dark"><div class="tag">深色</div>
-      <div class="cardx">
-        <div class="head"><b>Spending by category</b><span>Total 249.00</span></div>
-        <svg class="pie" width="156" height="156" viewBox="0 0 140 140">
-          <g stroke="var(--card)" stroke-width="2">
-            <path d="M70 70 L70 12 A58 58 0 0 1 70 128 Z" fill="var(--c1)"/>
-            <path d="M70 70 L70 128 A58 58 0 0 1 104.1 23.1 Z" fill="var(--c2)"/>
-            <path d="M70 70 L104.1 23.1 A58 58 0 0 1 70 12 Z" fill="var(--c3)"/>
-          </g>
-        </svg>
-        <div class="legend">
-          <div class="row"><span class="dot" style="background:var(--c1)"></span><span class="name">Transit</span><span class="pct">50%</span><span class="amt">124.00</span></div>
-          <div class="row"><span class="dot" style="background:var(--c2)"></span><span class="name">Shopping</span><span class="pct">35%</span><span class="amt">88.00</span></div>
-          <div class="row"><span class="dot" style="background:var(--c3)"></span><span class="name">Eating</span><span class="pct">15%</span><span class="amt">37.00</span></div>
-        </div>
-      </div>
-    </div>
+    <div class="panel theme-light"><div class="tag">浅色</div><div class="cardx pie" data-mode="a"></div></div>
+    <div class="panel theme-dark"><div class="tag">深色</div><div class="cardx pie" data-mode="a"></div></div>
   </div>
 </div>
 
-<!-- B 最大切片外移 -->
 <div class="opt">
   <h2>B · 最大切片轻微外移</h2>
-  <p>比 A 多一点焦点：让占比最大的分类“跳”出来。</p>
+  <p>让占比最大的分类“跳”出来一点，其余不动。</p>
   <div class="pair">
-    <div class="panel theme-light"><div class="tag">浅色</div>
-      <div class="cardx">
-        <div class="head"><b>Spending by category</b><span>Total 249.00</span></div>
-        <svg class="pie" width="156" height="156" viewBox="0 0 140 140">
-          <g stroke="var(--card)" stroke-width="2">
-            <g transform="translate(0,5)"><path d="M70 70 L70 12 A58 58 0 0 1 70 128 Z" fill="var(--c1)"/></g>
-            <path d="M70 70 L70 128 A58 58 0 0 1 104.1 23.1 Z" fill="var(--c2)"/>
-            <path d="M70 70 L104.1 23.1 A58 58 0 0 1 70 12 Z" fill="var(--c3)"/>
-          </g>
-        </svg>
-        <div class="legend">
-          <div class="row"><span class="dot" style="background:var(--c1)"></span><span class="name">Transit</span><span class="pct">50%</span><span class="amt">124.00</span></div>
-          <div class="row"><span class="dot" style="background:var(--c2)"></span><span class="name">Shopping</span><span class="pct">35%</span><span class="amt">88.00</span></div>
-          <div class="row"><span class="dot" style="background:var(--c3)"></span><span class="name">Eating</span><span class="pct">15%</span><span class="amt">37.00</span></div>
-        </div>
-      </div>
-    </div>
-    <div class="panel theme-dark"><div class="tag">深色</div>
-      <div class="cardx">
-        <div class="head"><b>Spending by category</b><span>Total 249.00</span></div>
-        <svg class="pie" width="156" height="156" viewBox="0 0 140 140">
-          <g stroke="var(--card)" stroke-width="2">
-            <g transform="translate(0,5)"><path d="M70 70 L70 12 A58 58 0 0 1 70 128 Z" fill="var(--c1)"/></g>
-            <path d="M70 70 L70 128 A58 58 0 0 1 104.1 23.1 Z" fill="var(--c2)"/>
-            <path d="M70 70 L104.1 23.1 A58 58 0 0 1 70 12 Z" fill="var(--c3)"/>
-          </g>
-        </svg>
-        <div class="legend">
-          <div class="row"><span class="dot" style="background:var(--c1)"></span><span class="name">Transit</span><span class="pct">50%</span><span class="amt">124.00</span></div>
-          <div class="row"><span class="dot" style="background:var(--c2)"></span><span class="name">Shopping</span><span class="pct">35%</span><span class="amt">88.00</span></div>
-          <div class="row"><span class="dot" style="background:var(--c3)"></span><span class="name">Eating</span><span class="pct">15%</span><span class="amt">37.00</span></div>
-        </div>
-      </div>
-    </div>
+    <div class="panel theme-light"><div class="tag">浅色</div><div class="cardx pie" data-mode="b"></div></div>
+    <div class="panel theme-dark"><div class="tag">深色</div><div class="cardx pie" data-mode="b"></div></div>
   </div>
 </div>
 
-<!-- C 切片内百分比 -->
 <div class="opt">
   <h2>C · 切片内标百分比</h2>
-  <p>不用视线来回跑：比例直接写在扇形里（小于 8% 的切片不标）。</p>
+  <p>比例写在扇形里，小于 8% 的切片不标。</p>
   <div class="pair">
-    <div class="panel theme-light"><div class="tag">浅色</div>
-      <div class="cardx">
-        <div class="head"><b>Spending by category</b><span>Total 249.00</span></div>
-        <svg class="pie" width="156" height="156" viewBox="0 0 140 140">
-          <g stroke="var(--card)" stroke-width="2">
-            <path d="M70 70 L70 12 A58 58 0 0 1 70 128 Z" fill="var(--c1)"/>
-            <path d="M70 70 L70 128 A58 58 0 0 1 104.1 23.1 Z" fill="var(--c2)"/>
-            <path d="M70 70 L104.1 23.1 A58 58 0 0 1 70 12 Z" fill="var(--c3)"/>
-          </g>
-          <g fill="var(--bg)" font-size="12" font-weight="700" text-anchor="middle">
-            <text x="70" y="106">50%</text>
-            <text x="54" y="40">35%</text>
-            <text x="101" y="55">15%</text>
-          </g>
-        </svg>
-        <div class="legend">
-          <div class="row"><span class="dot" style="background:var(--c1)"></span><span class="name">Transit</span><span class="amt">124.00</span></div>
-          <div class="row"><span class="dot" style="background:var(--c2)"></span><span class="name">Shopping</span><span class="amt">88.00</span></div>
-          <div class="row"><span class="dot" style="background:var(--c3)"></span><span class="name">Eating</span><span class="amt">37.00</span></div>
-        </div>
-      </div>
-    </div>
-    <div class="panel theme-dark"><div class="tag">深色</div>
-      <div class="cardx">
-        <div class="head"><b>Spending by category</b><span>Total 249.00</span></div>
-        <svg class="pie" width="156" height="156" viewBox="0 0 140 140">
-          <g stroke="var(--card)" stroke-width="2">
-            <path d="M70 70 L70 12 A58 58 0 0 1 70 128 Z" fill="var(--c1)"/>
-            <path d="M70 70 L70 128 A58 58 0 0 1 104.1 23.1 Z" fill="var(--c2)"/>
-            <path d="M70 70 L104.1 23.1 A58 58 0 0 1 70 12 Z" fill="var(--c3)"/>
-          </g>
-          <g fill="var(--bg)" font-size="12" font-weight="700" text-anchor="middle">
-            <text x="70" y="106">50%</text>
-            <text x="54" y="40">35%</text>
-            <text x="101" y="55">15%</text>
-          </g>
-        </svg>
-        <div class="legend">
-          <div class="row"><span class="dot" style="background:var(--c1)"></span><span class="name">Transit</span><span class="amt">124.00</span></div>
-          <div class="row"><span class="dot" style="background:var(--c2)"></span><span class="name">Shopping</span><span class="amt">88.00</span></div>
-          <div class="row"><span class="dot" style="background:var(--c3)"></span><span class="name">Eating</span><span class="amt">37.00</span></div>
-        </div>
-      </div>
-    </div>
+    <div class="panel theme-light"><div class="tag">浅色</div><div class="cardx pie" data-mode="c"></div></div>
+    <div class="panel theme-dark"><div class="tag">深色</div><div class="cardx pie" data-mode="c"></div></div>
   </div>
 </div>
+
+<script>
+  const DATA = [
+    { name: 'Transit', pct: 50, amount: '124.00', color: 'var(--c1)' },
+    { name: 'Shopping', pct: 35, amount: '88.00', color: 'var(--c2)' },
+    { name: 'Eating', pct: 15, amount: '37.00', color: 'var(--c3)' }
+  ];
+  const CX = 70, CY = 70, R = 58;
+
+  function polar(angleDeg, r) {
+    const a = (angleDeg - 90) * Math.PI / 180;
+    return [CX + r * Math.cos(a), CY + r * Math.sin(a)];
+  }
+  function slicePath(a0, a1, r) {
+    const [x0, y0] = polar(a0, r);
+    const [x1, y1] = polar(a1, r);
+    const large = (a1 - a0) > 180 ? 1 : 0;
+    return `M${CX} ${CY} L${x0.toFixed(2)} ${y0.toFixed(2)} A${r} ${r} 0 ${large} 1 ${x1.toFixed(2)} ${y1.toFixed(2)} Z`;
+  }
+
+  function build(mode) {
+    let start = 0;
+    const paths = DATA.map((d, i) => {
+      const end = start + d.pct * 3.6;
+      const mid = (start + end) / 2;
+      const [dx, dy] = mode === 'b' && i === 0 ? [Math.cos((mid - 90) * Math.PI / 180) * 6, Math.sin((mid - 90) * Math.PI / 180) * 6] : [0, 0];
+      const p = `<path d="${slicePath(start, end, R)}" fill="${d.color}" transform="translate(${dx.toFixed(2)} ${dy.toFixed(2)})"/>`;
+      start = end;
+      return p;
+    }).join('');
+
+    let labels = '';
+    if (mode === 'c') {
+      let s = 0;
+      for (const d of DATA) {
+        const e = s + d.pct * 3.6;
+        if (d.pct >= 8) {
+          const [lx, ly] = polar((s + e) / 2, R * 0.62);
+          labels += `<text x="${lx.toFixed(1)}" y="${(ly + 4).toFixed(1)}" fill="var(--bg)" font-size="12" font-weight="700" text-anchor="middle">${d.pct}%</text>`;
+        }
+        s = e;
+      }
+    }
+
+    return `
+      <div class="head"><b>Spending by category</b><span>Total 249.00</span></div>
+      <svg width="152" height="152" viewBox="0 0 140 140">
+        <g stroke="var(--card)" stroke-width="2">${paths}</g>
+        ${labels}
+      </svg>
+      <div class="legend">
+        ${DATA.map(d => `<div class="row"><span class="dot" style="background:${d.color}"></span><span class="name">${d.name}</span><span class="pct">${d.pct}%</span><span class="amt">${d.amount}</span></div>`).join('')}
+      </div>`;
+  }
+
+  for (const el of document.querySelectorAll('.pie')) {
+    el.innerHTML = build(el.dataset.mode);
+  }
+</script>
 </body></html>
