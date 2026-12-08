@@ -19,8 +19,7 @@ const state = {
   month: todayMonth(),
   statsMonth: todayMonth(),
   draft: { type: 'expense', category: 'food', amount: '', date: todayISO(), note: '' },
-  editingId: null,
-  noteOpen: false
+  editingId: null
 };
 
 /* ---------------- 线性图标（与底部工具栏同一风格） ---------------- */
@@ -329,17 +328,8 @@ function renderSheet() {
   $('#amountValue').textContent = formatDisplayAmount(d.amount);
   $('#fDate').value = d.date;
 
-  const slot = $('#noteSlot');
-  if (state.noteOpen) {
-    slot.innerHTML = `<input id="fNote" class="note-input" type="text" maxlength="60" value="${esc(d.note)}" placeholder="${esc(t('notePlaceholder'))}" autocomplete="off">`;
-    const input = $('#fNote');
-    if (input) {
-      input.focus();
-      input.setSelectionRange(input.value.length, input.value.length);
-    }
-  } else {
-    slot.innerHTML = `<button class="note-chip" id="noteChip" type="button">${d.note ? esc(d.note) : `＋ ${esc(t('note'))}`}</button>`;
-  }
+  $('#fNote').value = d.note;
+  $('#fNote').placeholder = t('notePlaceholder');
 
   for (const btn of document.querySelectorAll('#typeSeg button')) {
     btn.classList.toggle('is-active', btn.dataset.type === d.type);
@@ -394,7 +384,6 @@ function openSheet(entry) {
       note: ''
     };
   }
-  state.noteOpen = false;
   renderSheet();
   const sheet = $('#sheet');
   sheet.hidden = false;
@@ -524,13 +513,6 @@ function initEvents() {
       return;
     }
 
-    const noteChip = e.target.closest('#noteChip');
-    if (noteChip) {
-      state.noteOpen = true;
-      renderSheet();
-      return;
-    }
-
     const tab = e.target.closest('.tab');
     if (tab) {
       state.view = tab.dataset.view;
@@ -615,9 +597,7 @@ function initEvents() {
   $('#fDate').addEventListener('change', (e) => {
     if (e.target.value) state.draft.date = e.target.value;
   });
-  document.addEventListener('input', (e) => {
-    if (e.target && e.target.id === 'fNote') state.draft.note = e.target.value;
-  });
+  $('#fNote').addEventListener('input', (e) => { state.draft.note = e.target.value; });
   $('#importFile').addEventListener('change', (e) => handleImportFile(e.target.files?.[0]));
 
   // 桌面浏览器预览时可用键盘输入

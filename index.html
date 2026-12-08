@@ -70,8 +70,6 @@
       <span class="amount-cur">¥</span><span id="amountValue" class="amount-value">0.00</span>
     </div>
 
-    <div id="noteSlot" class="note-slot"></div>
-
     <div class="seg" id="typeSeg">
       <button type="button" data-type="expense" class="is-active" data-i18n="expense">Expense</button>
       <button type="button" data-type="income" data-i18n="income">Income</button>
@@ -79,10 +77,14 @@
 
     <div class="card cat-card"><div id="catGrid" class="cat-grid"></div></div>
 
-    <div class="card date-card">
-      <label class="drow">
-        <span data-i18n="date">Date</span>
+    <div class="inline-card">
+      <label class="box date-box">
+        <span class="box-k" data-i18n="date">Date</span>
         <input type="date" id="fDate">
+      </label>
+      <label class="box note-box">
+        <span class="box-k" data-i18n="note">Note</span>
+        <input type="text" id="fNote" maxlength="60" placeholder="Optional" data-i18n-placeholder="notePlaceholder" autocomplete="off">
       </label>
     </div>
 

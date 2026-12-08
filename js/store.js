@@ -5,7 +5,7 @@
  */
 
 export const STORAGE_KEY = 'jizhang.v1';
-export const APP_VERSION = '1.4.4';
+export const APP_VERSION = '1.5.0';
 
 export const CATEGORIES = {
   expense: [
