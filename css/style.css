@@ -606,8 +606,8 @@ button, input { font-family: inherit; }
   width: 100%;
   border: none;
   border-radius: 14px;
-  background: var(--accent);
-  color: var(--accent-contrast);
+  background: var(--card-2);
+  color: var(--text);
   font-size: 17px;
   font-weight: 650;
   padding: 15px;
