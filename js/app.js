@@ -110,7 +110,7 @@ function renderList() {
       <div class="empty">
         <span class="empty-icon">${icon('receipt', 44)}</span>
         <div class="empty-title">这个月还没有记录</div>
-        <div class="empty-sub">点右下角的 ＋ 记第一笔<br>支持支出与收入，数据只存在这台手机里</div>
+        <div class="empty-sub">点左下角的 ＋ 记第一笔<br>支持支出与收入，数据只存在这台手机里</div>
       </div>`;
     bindListNav();
     return;
