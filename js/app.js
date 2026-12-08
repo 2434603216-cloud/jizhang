@@ -110,7 +110,6 @@ function renderList() {
       <div class="empty">
         <span class="empty-icon">${icon('receipt', 44)}</span>
         <div class="empty-title">No entries this month</div>
-        <div class="empty-sub">Tap ＋ at the bottom left to add one<br>Income and expense, stored only on this phone</div>
       </div>`;
     bindListNav();
     return;
@@ -202,7 +201,6 @@ function renderStats() {
       ${bd.items.length === 0 ? `
         <div class="empty" style="padding:32px 0 28px">
           <div class="empty-title">No spending yet</div>
-          <div class="empty-sub">Add a few entries to see the breakdown</div>
         </div>` : `
         <div class="donut-wrap">${donutSVG(bd)}</div>
         <div class="legend">${rows}</div>`}
