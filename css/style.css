@@ -1,20 +1,37 @@
-/* 记账 · iOS 风格样式 */
 :root {
-  --bg: #f2f2f7;
-  --card: #ffffff;
-  --card-2: #fbfbfd;
-  --text: #101014;
-  --muted: #8a8a8f;
-  --sep: rgba(60, 60, 67, 0.12);
-  --accent: #2e63e8;
-  --accent-soft: rgba(46, 99, 232, 0.1);
-  --income: #13a06f;
-  --expense: #e5484d;
-  --expense-soft: rgba(229, 72, 77, 0.1);
-  --income-soft: rgba(19, 160, 111, 0.12);
-  --shadow: 0 1px 2px rgba(16, 16, 20, 0.04), 0 8px 24px rgba(16, 16, 20, 0.05);
-  --radius: 16px;
   color-scheme: light dark;
+  /* 浅色：极低饱和度米白 */
+  --bg: #F5F2EA;
+  --bg-outer: #ECE7DB;
+  --card: #FBF9F3;
+  --card-2: #EFEBE1;
+  --text: #2A2721;
+  --muted: #6E685C;
+  --sep: rgba(42, 39, 33, 0.12);
+  --accent: #4A5B78;
+  --accent-soft: rgba(74, 91, 120, 0.10);
+  --accent-contrast: #FAF8F2;
+  --income: #3E6B52;
+  --income-soft: rgba(62, 107, 82, 0.12);
+  --expense: #9A4B3C;
+  --expense-soft: rgba(154, 75, 60, 0.10);
+  --press: rgba(42, 39, 33, 0.06);
+  --press-strong: rgba(42, 39, 33, 0.13);
+  --scrim: rgba(34, 30, 22, 0.34);
+  --toast-bg: #2A2721;
+  --toast-text: #FAF8F2;
+  --shadow: 0 1px 2px rgba(60, 52, 38, 0.05), 0 8px 24px rgba(60, 52, 38, 0.07);
+  --shadow-up: 0 -12px 40px rgba(60, 52, 38, 0.18);
+  --chart-1: #4A5B78;
+  --chart-2: #3E6B52;
+  --chart-3: #8A6A3B;
+  --chart-4: #9A4B3C;
+  --chart-5: #6B5B7B;
+  --chart-6: #3F6C73;
+  --chart-7: #8C5C6B;
+  --chart-8: #6E7A44;
+  --chart-9: #7A6A5A;
+  --radius: 16px;
   --tab-h: 54px;
   --safe-b: env(safe-area-inset-bottom, 0px);
   --safe-t: env(safe-area-inset-top, 0px);
@@ -22,22 +39,39 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #000000;
-    --card: #1c1c1e;
-    --card-2: #232325;
-    --text: #f2f2f7;
-    --muted: #8e8e93;
-    --sep: rgba(255, 255, 255, 0.12);
-    --accent: #6f93ff;
-    --accent-soft: rgba(111, 147, 255, 0.16);
-    --income: #32d296;
-    --expense: #ff6b6f;
-    --expense-soft: rgba(255, 107, 111, 0.14);
-    --income-soft: rgba(50, 210, 150, 0.14);
-    --shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+    /* 深色：极低饱和度深蓝 */
+    --bg: #0E131A;
+    --bg-outer: #090C11;
+    --card: #151B23;
+    --card-2: #1B222C;
+    --text: #E6E9EE;
+    --muted: #99A3B2;
+    --sep: rgba(230, 233, 238, 0.12);
+    --accent: #8FA8C9;
+    --accent-soft: rgba(143, 168, 201, 0.15);
+    --accent-contrast: #0E131A;
+    --income: #7FB394;
+    --income-soft: rgba(127, 179, 148, 0.16);
+    --expense: #D08D7C;
+    --expense-soft: rgba(208, 141, 124, 0.14);
+    --press: rgba(230, 233, 238, 0.08);
+    --press-strong: rgba(230, 233, 238, 0.16);
+    --scrim: rgba(4, 8, 14, 0.6);
+    --toast-bg: #E6E9EE;
+    --toast-text: #0E131A;
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.5), 0 10px 30px rgba(0, 0, 0, 0.35);
+    --shadow-up: 0 -12px 40px rgba(0, 0, 0, 0.55);
+    --chart-1: #93A7C4;
+    --chart-2: #82B79C;
+    --chart-3: #C4A472;
+    --chart-4: #D59A8A;
+    --chart-5: #A99BC0;
+    --chart-6: #86B3BA;
+    --chart-7: #C79AA8;
+    --chart-8: #A9B77E;
+    --chart-9: #BFAE9C;
   }
 }
-
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
 html, body { height: 100%; }
@@ -180,7 +214,7 @@ button, input { font-family: inherit; }
   font-size: 16px;
 }
 .entry:last-child { border-bottom: none; }
-.entry:active { background: rgba(120, 120, 128, 0.08); }
+.entry:active { background: var(--press); }
 .entry-emoji {
   width: 38px;
   height: 38px;
@@ -290,7 +324,7 @@ button, input { font-family: inherit; }
   cursor: pointer;
 }
 .setting-row:last-child { border-bottom: none; }
-.setting-row:active { background: rgba(120, 120, 128, 0.08); }
+.setting-row:active { background: var(--press); }
 .setting-icon { font-size: 18px; width: 24px; text-align: center; }
 .setting-label { flex: 1; }
 .setting-value { color: var(--muted); font-size: 14px; }
@@ -309,7 +343,7 @@ button, input { font-family: inherit; }
   border-radius: 50%;
   border: none;
   background: var(--accent);
-  color: #fff;
+  color: var(--accent-contrast);
   font-size: 26px;
   font-weight: 400;
   line-height: 1;
@@ -367,7 +401,7 @@ button, input { font-family: inherit; }
 .sheet-backdrop {
   position: absolute;
   inset: 0;
-  background: rgba(0, 0, 0, 0.32);
+  background: var(--scrim);
   opacity: 0;
   transition: opacity 0.22s ease;
 }
@@ -386,7 +420,7 @@ button, input { font-family: inherit; }
   -webkit-overflow-scrolling: touch;
   transform: translateY(102%);
   transition: transform 0.28s cubic-bezier(0.32, 0.72, 0, 1);
-  box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.16);
+  box-shadow: var(--shadow-up);
 }
 .sheet.open .sheet-panel { transform: translateY(0); }
 
@@ -426,7 +460,7 @@ button, input { font-family: inherit; }
   cursor: pointer;
   transition: background 0.15s ease, color 0.15s ease;
 }
-.seg button.is-active { background: var(--card); box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1); font-weight: 650; }
+.seg button.is-active { background: var(--card); box-shadow: 0 1px 4px var(--press-strong); font-weight: 650; }
 .seg button[data-type="expense"].is-active { color: var(--expense); }
 .seg button[data-type="income"].is-active { color: var(--income); }
 
@@ -523,7 +557,7 @@ button, input { font-family: inherit; }
   cursor: pointer;
   font-variant-numeric: tabular-nums;
 }
-.keypad button:active, .keypad button.is-down { background: rgba(120, 120, 128, 0.18); }
+.keypad button:active, .keypad button.is-down { background: var(--press-strong); }
 .keypad .key-fn { font-size: 19px; }
 
 .primary {
@@ -531,7 +565,7 @@ button, input { font-family: inherit; }
   border: none;
   border-radius: 14px;
   background: var(--accent);
-  color: #fff;
+  color: var(--accent-contrast);
   font-size: 17px;
   font-weight: 650;
   padding: 15px;
@@ -548,8 +582,8 @@ button, input { font-family: inherit; }
   left: 50%;
   bottom: calc(var(--tab-h) + var(--safe-b) + 34px);
   transform: translate(-50%, 8px);
-  background: rgba(30, 30, 32, 0.92);
-  color: #fff;
+  background: var(--toast-bg);
+  color: var(--toast-text);
   font-size: 14px;
   padding: 10px 18px;
   border-radius: 100px;
@@ -563,7 +597,7 @@ button, input { font-family: inherit; }
 
 /* ---------- 桌面浏览器预览 ---------- */
 @media (min-width: 720px) {
-  body { background: #e8e8ed; }
+  body { background: var(--bg-outer); }
   #main { max-width: 620px; margin: 0 auto; }
   .tabbar { border-radius: 0; }
 }

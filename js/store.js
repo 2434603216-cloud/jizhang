@@ -37,8 +37,8 @@ export function categoryOf(type, id) {
   return CATEGORY_LOOKUP.get(`${type}:${id}`) || { id, name: id, emoji: '✨' };
 }
 
-/** 环形图 / 排行配色（按出现顺序取色） */
-export const PALETTE = ['#2e63e8', '#13a06f', '#f5a524', '#e5484d', '#8b5cf6', '#0ea5e9', '#ec4899', '#84cc16', '#f97316'];
+/** 环形图 / 排行配色：取 CSS 变量，随浅色/深色主题自动切换 */
+export const PALETTE = Array.from({ length: 9 }, (_, i) => `var(--chart-${i + 1})`);
 
 const state = { entries: [], loaded: false };
 

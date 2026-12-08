@@ -135,7 +135,7 @@ function donutSVG(breakdown) {
     const len = Math.max(item.pct * C, 0);
     const color = PALETTE[i % PALETTE.length];
     const dash = `${len} ${Math.max(C - len, 0)}`;
-    const html = `<circle cx="84" cy="84" r="${R}" stroke="${color}"
+    const html = `<circle cx="84" cy="84" r="${R}" style="stroke:${color}"
       stroke-dasharray="${dash}" stroke-dashoffset="${-offset}"></circle>`;
     offset += len;
     return html;
