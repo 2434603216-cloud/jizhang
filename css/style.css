@@ -646,3 +646,33 @@ button, input { font-family: inherit; }
 
 /* 避免 iOS 双击缩放延迟 */
 button, .entry, .cat, .tab, .keypad button { touch-action: manipulation; }
+
+/* ---------- 记一笔（A3 版式：金额居中、备注收成小胶囊、分组卡片） ---------- */
+.amount-row { justify-content: center; border-bottom: none; padding: 6px 0 4px; }
+.amount-value { font-size: clamp(30px, 9vw, 44px); }
+.note-slot { display: flex; justify-content: center; align-items: center; min-height: 34px; margin-bottom: 6px; }
+.note-chip {
+  border: none; background: var(--card-2); color: var(--muted);
+  font-size: 13.5px; padding: 7px 16px; border-radius: 100px;
+  max-width: 84%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  cursor: pointer;
+}
+.note-input {
+  width: 84%; max-width: 320px; border: none; background: var(--card-2);
+  border-radius: 100px; padding: 8px 16px; font-size: 14px;
+  color: var(--text); text-align: center;
+}
+.note-input:focus { outline: 2px solid color-mix(in srgb, var(--accent) 55%, transparent); outline-offset: -1px; }
+.sheet-panel .seg { margin-bottom: 8px; }
+.cat-card { padding: 8px; margin-bottom: 8px; }
+.cat-card .cat-grid { grid-template-columns: repeat(4, 1fr); gap: 6px; padding: 0; }
+.cat-card .cat { padding: 9px 1px 7px; }
+.date-card { padding: 0 14px; margin-bottom: 8px; }
+.drow { display: flex; align-items: center; justify-content: space-between; height: 50px; font-size: 15px; }
+.drow input {
+  border: none; background: none; color: var(--muted); font-size: 15px;
+  text-align: right; -webkit-appearance: none; appearance: none; font-family: inherit;
+}
+.pad-card { padding: 8px; }
+.pad-card .keypad { gap: 6px; }
+.pad-card .keypad button { height: 46px; border-radius: 10px; }
