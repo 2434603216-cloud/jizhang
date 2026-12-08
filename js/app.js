@@ -7,7 +7,7 @@ import {
   addEntry, updateEntry, deleteEntry, getEntry, clearAll,
   allEntries, byMonth, dayGroups, monthStats, categoryBreakdown, trend,
   exportJSON, importJSON, load,
-  todayISO, todayMonth, shiftMonthKey, monthLabel, dayLabel,
+  todayISO, todayMonth, shiftMonthKey, monthLabel, dayLabel, formatDateISO,
   fmtMoney, parseAmountToCents, categoryOf, categoryName
 } from './store.js';
 import { LANGS, getLang, setLang, t } from './i18n.js';
@@ -595,7 +595,9 @@ function initEvents() {
   });
 
   $('#fDate').addEventListener('change', (e) => {
-    if (e.target.value) state.draft.date = e.target.value;
+    if (!e.target.value) return;
+    state.draft.date = e.target.value;
+    $('#dateText').textContent = formatDateISO(e.target.value, getLang());
   });
   $('#fNote').addEventListener('input', (e) => { state.draft.note = e.target.value; });
   $('#importFile').addEventListener('change', (e) => handleImportFile(e.target.files?.[0]));

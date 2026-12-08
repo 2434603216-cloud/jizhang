@@ -5,7 +5,7 @@
  */
 
 export const STORAGE_KEY = 'jizhang.v1';
-export const APP_VERSION = '1.5.0';
+export const APP_VERSION = '1.5.1';
 
 export const CATEGORIES = {
   expense: [
@@ -98,6 +98,11 @@ export function monthLabel(monthKey, lang = 'en') {
 
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+export function formatDateISO(isoDate, lang = 'en') {
+  const [y, m, d] = isoDate.split('-').map(Number);
+  return lang === 'zh' ? `${y}年${m}月${d}日` : `${MONTHS[m - 1]} ${d}, ${y}`;
+}
 
 export function dayLabel(isoDate, lang = 'en') {
   const [y, m, d] = isoDate.split('-').map(Number);

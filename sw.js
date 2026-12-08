@@ -1,5 +1,5 @@
 /* 记账 · Service Worker：离线可用（需 HTTPS 或 localhost 才会注册） */
-const CACHE = 'jizhang-v20';
+const CACHE = 'jizhang-v21';
 const ASSETS = [
   './',
   './index.html',
