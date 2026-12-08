@@ -1,0 +1,107 @@
+<!doctype html><html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>保存按钮 · 六种方案（浅色 / 深色）</title>
+<style>
+  :root { color-scheme: light dark; }
+  .theme-light {
+    --bg: #F5F2EA; --card: #FBF9F3; --card-2: #EFEBE1; --text: #2A2721; --muted: #6E685C;
+    --accent: #96632F; --accent-contrast: #FAF8F2; --sep: rgba(42,39,33,.12);
+  }
+  .theme-dark {
+    --bg: #0E131A; --card: #151B23; --card-2: #1B222C; --text: #E6E9EE; --muted: #99A3B2;
+    --accent: #8FA8C9; --accent-contrast: #0E131A; --sep: rgba(230,233,238,.12);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 18px 14px 40px; background: #DCD6C8; color: #2A2721;
+    font: 15px/1.45 -apple-system, BlinkMacSystemFont, "PingFang SC", system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1 { font-size: 21px; margin: 4px 0 6px; }
+  .sub { color: #6E685C; font-size: 13px; margin: 0 0 18px; }
+  .opt { background: #fff; border-radius: 16px; padding: 12px; margin-bottom: 14px; box-shadow: 0 1px 2px rgba(0,0,0,.06); }
+  .opt h2 { font-size: 14px; margin: 2px 0 2px; }
+  .opt p { font-size: 12px; color: #6E685C; margin: 0 0 10px; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .panel { border-radius: 12px; padding: 10px; background: var(--bg); }
+  .panel .tag { font-size: 10px; color: var(--muted); margin-bottom: 6px; letter-spacing: .04em; }
+  .keys { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 8px; }
+  .keys span {
+    height: 34px; border-radius: 8px; background: var(--card-2); color: var(--text);
+    display: flex; align-items: center; justify-content: center; font-size: 16px;
+  }
+  .save { height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 650; }
+  /* 1 现状：与数字键同色 */
+  .s1 { background: var(--card-2); color: var(--text); }
+  /* 2 同底色 + 南瓜字 */
+  .s2 { background: var(--card-2); color: var(--accent); }
+  /* 3 同底色 + 南瓜细描边 */
+  .s3 { background: var(--card-2); color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+  /* 4 实心强调色（上一版） */
+  .s4 { background: var(--accent); color: var(--accent-contrast); }
+  /* 5 实心 + 顶部高光（有厚度） */
+  .s5 { background: var(--accent); color: var(--accent-contrast); box-shadow: inset 0 1px 0 rgba(255,255,255,.28), 0 2px 8px rgba(0,0,0,.10); }
+  /* 6 强调色淡底（玻璃感） */
+  .s6 { background: color-mix(in srgb, var(--accent) 22%, transparent); color: var(--accent); }
+  .note { margin-top: 8px; font-size: 12px; color: #6E685C; }
+</style>
+</head><body>
+<h1>保存按钮 · 六种方案</h1>
+<p class="sub">左边浅色、右边深色，同一方案并排对比。上方三个键是数字键，用来判断“醒目不醒目”。</p>
+
+<div class="opt">
+  <h2>1 · 与数字键同色（现状）</h2>
+  <p>最克制，也最“隐形”。</p>
+  <div class="pair">
+    <div class="panel theme-light"><div class="tag">浅色</div><div class="keys"><span>7</span><span>8</span><span>9</span></div><div class="save s1">保存</div></div>
+    <div class="panel theme-dark"><div class="tag">深色</div><div class="keys"><span>7</span><span>8</span><span>9</span></div><div class="save s1">保存</div></div>
+  </div>
+</div>
+
+<div class="opt">
+  <h2>2 · 同底色 + 南瓜文字</h2>
+  <p>材质一致，靠颜色区分，克制但一眼能找到。</p>
+  <div class="pair">
+    <div class="panel theme-light"><div class="tag">浅色</div><div class="keys"><span>7</span><span>8</span><span>9</span></div><div class="save s2">保存</div></div>
+    <div class="panel theme-dark"><div class="tag">深色</div><div class="keys"><span>7</span><span>8</span><span>9</span></div><div class="save s2">保存</div></div>
+  </div>
+</div>
+
+<div class="opt">
+  <h2>3 · 同底色 + 南瓜细描边</h2>
+  <p>比方案 2 再多一层边界，仍然不抢眼。</p>
+  <div class="pair">
+    <div class="panel theme-light"><div class="tag">浅色</div><div class="keys"><span>7</span><span>8</span><span>9</span></div><div class="save s3">保存</div></div>
+    <div class="panel theme-dark"><div class="tag">深色</div><div class="keys"><span>7</span><span>8</span><span>9</span></div><div class="save s3">保存</div></div>
+  </div>
+</div>
+
+<div class="opt">
+  <h2>4 · 实心强调色</h2>
+  <p>最强对比，主操作无可置疑（也就是上一版的样子）。</p>
+  <div class="pair">
+    <div class="panel theme-light"><div class="tag">浅色</div><div class="keys"><span>7</span><span>8</span><span>9</span></div><div class="save s4">保存</div></div>
+    <div class="panel theme-dark"><div class="tag">深色</div><div class="keys"><span>7</span><span>8</span><span>9</span></div><div class="save s4">保存</div></div>
+  </div>
+</div>
+
+<div class="opt">
+  <h2>5 · 实心 + 顶部高光</h2>
+  <p>和 4 一样醒目，但多一层“按压感”，不那么平。</p>
+  <div class="pair">
+    <div class="panel theme-light"><div class="tag">浅色</div><div class="keys"><span>7</span><span>8</span><span>9</span></div><div class="save s5">保存</div></div>
+    <div class="panel theme-dark"><div class="tag">深色</div><div class="keys"><span>7</span><span>8</span><span>9</span></div><div class="save s5">保存</div></div>
+  </div>
+</div>
+
+<div class="opt">
+  <h2>6 · 强调色淡底</h2>
+  <p>像给保存键蒙了一层强调色玻璃，协调又突出。</p>
+  <div class="pair">
+    <div class="panel theme-light"><div class="tag">浅色</div><div class="keys"><span>7</span><span>8</span><span>9</span></div><div class="save s6">保存</div></div>
+    <div class="panel theme-dark"><div class="tag">深色</div><div class="keys"><span>7</span><span>8</span><span>9</span></div><div class="save s6">保存</div></div>
+  </div>
+</div>
+
+<p class="note">注：方案 6 用了 color-mix，iOS 16.4+ Safari 支持；更老的系统会退化成透明底，到时我加个兜底色。</p>
+</body></html>
