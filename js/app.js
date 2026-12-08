@@ -32,7 +32,17 @@ const ICON_PATHS = {
   home: '<path d="M4 10.8 12 4l8 6.8V20H4z"/><path d="M10 20v-5h4v5"/>',
   lock: '<rect x="5" y="10.5" width="14" height="9.5" rx="2.5"/><path d="M8.2 10.5V8a3.8 3.8 0 0 1 7.6 0v2.5"/>',
   info: '<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5"/><path d="M12 7.9h.01"/>',
-  globe: '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17"/><path d="M12 3.5c2.6 2.5 2.6 14.5 0 17"/><path d="M12 3.5c-2.6 2.5-2.6 14.5 0 17"/>'
+  globe: '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17"/><path d="M12 3.5c2.6 2.5 2.6 14.5 0 17"/><path d="M12 3.5c-2.6 2.5-2.6 14.5 0 17"/>',
+  eat: '<path d="M4 11.5h16a8 8 0 0 1-16 0z"/><path d="M8.6 7.6c0-1.3.9-1.5.9-2.8"/><path d="M13 7.6c0-1.3.9-1.5.9-2.8"/>',
+  shop: '<path d="M5.2 8h13.6l-1.1 10.6a2 2 0 0 1-2 1.8H8.3a2 2 0 0 1-2-1.8z"/><path d="M9 8V6.2a3 3 0 0 1 6 0V8"/>',
+  make: '<path d="M4 20V9.6l4.6 2.6V9.6l4.6 2.6V9.6L20 13v7z"/><path d="M16.5 6.5V4"/>',
+  transit: '<rect x="4.5" y="4" width="15" height="12.5" rx="2.6"/><path d="M4.5 10.8h15"/><path d="M8 16.5v2.5"/><path d="M16 16.5v2.5"/><path d="M8.6 13.8h.01"/><path d="M15.4 13.8h.01"/>',
+  out: '<path d="M12 21c4.2-4.4 6-7.3 6-10a6 6 0 1 0-12 0c0 2.7 1.8 5.6 6 10z"/><circle cx="12" cy="11" r="2.3"/>',
+  wallet: '<rect x="3.5" y="6" width="17" height="12" rx="2.6"/><path d="M3.5 10.6h17"/><circle cx="16.6" cy="14.6" r="1.1"/>',
+  gift: '<rect x="4" y="9.5" width="16" height="10.5" rx="2"/><path d="M4 13.6h16"/><path d="M12 9.5V20"/><path d="M12 9.5c-2.4 0-3.6-.9-3.6-2.2C8.4 6 9.3 5 10.5 5 12 5 12 7.2 12 9.5z"/><path d="M12 9.5c2.4 0 3.6-.9 3.6-2.2 0-1.3-.9-2.3-2.1-2.3C12 5 12 7.2 12 9.5z"/>',
+  chart: '<path d="M4 19h16"/><path d="M7.5 19v-5"/><path d="M12 19V7.5"/><path d="M16.5 19v-8"/>',
+  briefcase: '<rect x="3.5" y="8" width="17" height="11" rx="2.6"/><path d="M9 8V6.6A2.1 2.1 0 0 1 11.1 4.5h1.8A2.1 2.1 0 0 1 15 6.6V8"/>',
+  spark: '<path d="M12 4.5l1.5 4.2 4.2 1.5-4.2 1.5L12 15.9l-1.5-4.2L6.3 10.2l4.2-1.5z"/><path d="M17.8 15.6l.7 1.9 1.9.7-1.9.7-.7 1.9-.7-1.9-1.9-.7 1.9-.7z"/>'
 };
 function icon(name, size = 22) {
   return `<svg class="ic" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON_PATHS[name] || ''}</svg>`;
@@ -72,7 +82,7 @@ function entryRow(e) {
   const income = e.type === 'income';
   return `
     <button class="entry" type="button" data-id="${esc(e.id)}">
-      <span class="entry-emoji">${cat.emoji}</span>
+      <span class="entry-emoji">${icon(cat.icon, 20)}</span>
       <span class="entry-main">
         <span class="entry-name">${esc(categoryName(cat, lang))}</span>
         ${e.note ? `<span class="entry-note">${esc(e.note)}</span>` : ''}
@@ -174,7 +184,7 @@ function renderStats() {
   const rows = bd.items.slice(0, 9).map((item, i) => `
     <div class="legend-row">
       <span class="legend-dot" style="background:${PALETTE[i % PALETTE.length]}"></span>
-      <span class="legend-name">${item.emoji} ${esc(categoryName(item, lang))}</span>
+      <span class="legend-name">${icon(item.icon, 15)} ${esc(categoryName(item, lang))}</span>
       <span class="legend-pct">${Math.round(item.pct * 100)}%</span>
       <span class="legend-amt">${fmtMoney(item.amount)}</span>
     </div>`).join('');
@@ -337,7 +347,7 @@ function renderSheet() {
 
   $('#catGrid').innerHTML = CATEGORIES[d.type].map((c) => `
     <button class="cat ${c.id === d.category ? 'is-active' : ''}" type="button" data-cat="${c.id}">
-      <span class="cat-emoji">${c.emoji}</span><span>${categoryName(c, lang)}</span>
+      <span class="cat-icon">${icon(c.icon, 22)}</span><span>${categoryName(c, lang)}</span>
     </button>`).join('');
 }
 

@@ -5,27 +5,37 @@
  */
 
 export const STORAGE_KEY = 'jizhang.v1';
-export const APP_VERSION = '1.3.0';
+export const APP_VERSION = '1.4.0';
 
 export const CATEGORIES = {
   expense: [
-    { id: 'food', name: 'Food', nameZh: '餐饮', emoji: '🍜' },
-    { id: 'traffic', name: 'Transport', nameZh: '交通', emoji: '🚌' },
-    { id: 'shopping', name: 'Shopping', nameZh: '购物', emoji: '🛍️' },
-    { id: 'housing', name: 'Housing', nameZh: '居住', emoji: '🏠' },
-    { id: 'fun', name: 'Fun', nameZh: '娱乐', emoji: '🎮' },
-    { id: 'health', name: 'Health', nameZh: '医疗', emoji: '💊' },
-    { id: 'study', name: 'Study', nameZh: '学习', emoji: '📚' },
-    { id: 'gift', name: 'Gifts', nameZh: '人情', emoji: '🧧' },
-    { id: 'other', name: 'Other', nameZh: '其他', emoji: '✨' }
+    { id: 'eat', name: 'Eating', nameZh: '吃饭', icon: 'eat' },
+    { id: 'shop', name: 'Shopping', nameZh: '购物', icon: 'shop' },
+    { id: 'make', name: 'Production', nameZh: '生产', icon: 'make' },
+    { id: 'transit', name: 'Transit', nameZh: '交通', icon: 'transit' },
+    { id: 'out', name: 'Going out', nameZh: '出行', icon: 'out' }
   ],
   income: [
-    { id: 'salary', name: 'Salary', nameZh: '工资', emoji: '💰' },
-    { id: 'bonus', name: 'Bonus', nameZh: '奖金', emoji: '🎁' },
-    { id: 'invest', name: 'Investments', nameZh: '理财', emoji: '📈' },
-    { id: 'parttime', name: 'Side gig', nameZh: '兼职', emoji: '💼' },
-    { id: 'other-in', name: 'Other', nameZh: '其他', emoji: '✨' }
+    { id: 'salary', name: 'Salary', nameZh: '工资', icon: 'wallet' },
+    { id: 'bonus', name: 'Bonus', nameZh: '奖金', icon: 'gift' },
+    { id: 'invest', name: 'Investments', nameZh: '理财', icon: 'chart' },
+    { id: 'parttime', name: 'Side gig', nameZh: '兼职', icon: 'briefcase' },
+    { id: 'other', name: 'Other', nameZh: '其他', icon: 'spark' }
   ]
+};
+
+/** 旧版本的分类 id：只用于把老记录显示清楚，不再出现在选择器里 */
+const LEGACY = {
+  food: { name: 'Food', nameZh: '餐饮', icon: 'eat' },
+  traffic: { name: 'Transport', nameZh: '交通', icon: 'transit' },
+  shopping: { name: 'Shopping', nameZh: '购物', icon: 'shop' },
+  housing: { name: 'Housing', nameZh: '居住', icon: 'home' },
+  fun: { name: 'Fun', nameZh: '娱乐', icon: 'spark' },
+  health: { name: 'Health', nameZh: '医疗', icon: 'receipt' },
+  study: { name: 'Study', nameZh: '学习', icon: 'receipt' },
+  gift: { name: 'Gifts', nameZh: '人情', icon: 'gift' },
+  other: { name: 'Other', nameZh: '其他', icon: 'spark' },
+  'other-in': { name: 'Other', nameZh: '其他', icon: 'spark' }
 };
 
 const CATEGORY_LOOKUP = new Map();
@@ -34,7 +44,11 @@ for (const type of ['expense', 'income']) {
 }
 
 export function categoryOf(type, id) {
-  return CATEGORY_LOOKUP.get(`${type}:${id}`) || { id, name: id, nameZh: id, emoji: '✨' };
+  const found = CATEGORY_LOOKUP.get(`${type}:${id}`);
+  if (found) return found;
+  const legacy = LEGACY[id];
+  if (legacy) return { id, ...legacy };
+  return { id, name: id, nameZh: id, icon: 'receipt' };
 }
 
 /** 按当前语言取分类名 */
