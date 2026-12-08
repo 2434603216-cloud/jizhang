@@ -1,16 +1,16 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>记账</title>
-<meta name="description" content="本地优先的极简记账 App，支持分类统计、导入导出，可添加到 iOS 主屏幕离线使用。">
+<title>Ledger</title>
+<meta name="description" content="A quiet, local-first ledger. Category insights, backups, and offline use from your home screen.">
 <meta name="theme-color" content="#F5F2EA" id="themeColor">
 <meta name="color-scheme" content="light dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="记账">
+<meta name="apple-mobile-web-app-title" content="Ledger">
 <meta name="format-detection" content="telephone=no">
 <script>
   /* iOS 忽略 theme-color 的 media 查询、只认第一个标签，所以用 JS 跟随系统外观 */
@@ -34,42 +34,42 @@
 <body>
 
 <header id="topbar" class="topbar">
-  <div id="topbarTitle" class="topbar-title">明细</div>
+  <div id="topbarTitle" class="topbar-title">Entries</div>
 </header>
 
 <main id="main">
-  <section id="view-list" class="view" aria-label="明细"></section>
-  <section id="view-stats" class="view" aria-label="统计" hidden></section>
-  <section id="view-me" class="view" aria-label="我的" hidden></section>
+  <section id="view-list" class="view" aria-label="Entries"></section>
+  <section id="view-stats" class="view" aria-label="Stats" hidden></section>
+  <section id="view-me" class="view" aria-label="Me" hidden></section>
 </main>
 
-<button id="fab" class="fab" type="button" aria-label="记一笔">＋</button>
+<button id="fab" class="fab" type="button" aria-label="New entry">＋</button>
 
-<nav id="tabbar" class="tabbar" aria-label="主导航">
+<nav id="tabbar" class="tabbar" aria-label="Main navigation">
   <button class="tab is-active" type="button" data-view="list">
-    <span class="tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h11M4 17h16"/></svg></span><span class="tab-label">明细</span>
+    <span class="tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h11M4 17h16"/></svg></span><span class="tab-label">Entries</span>
   </button>
   <button class="tab" type="button" data-view="stats">
-    <span class="tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M12 4v8h8"/></svg></span><span class="tab-label">统计</span>
+    <span class="tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M12 4v8h8"/></svg></span><span class="tab-label">Stats</span>
   </button>
   <button class="tab" type="button" data-view="me">
-    <span class="tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.6" r="3.2"/><path d="M5.6 19.4c0-3.3 2.9-5.6 6.4-5.6s6.4 2.3 6.4 5.6"/></svg></span><span class="tab-label">我的</span>
+    <span class="tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.6" r="3.2"/><path d="M5.6 19.4c0-3.3 2.9-5.6 6.4-5.6s6.4 2.3 6.4 5.6"/></svg></span><span class="tab-label">Me</span>
   </button>
 </nav>
 
 <!-- 记一笔 / 编辑 面板 -->
 <div id="sheet" class="sheet" hidden>
   <div class="sheet-backdrop" data-close="1"></div>
-  <div class="sheet-panel" role="dialog" aria-modal="true" aria-label="记一笔">
+  <div class="sheet-panel" role="dialog" aria-modal="true" aria-label="New entry">
     <header class="sheet-head">
-      <button id="btnCancel" class="link" type="button">取消</button>
-      <strong id="sheetTitle">记一笔</strong>
-      <button id="btnDelete" class="link link-danger" type="button" hidden>删除</button>
+      <button id="btnCancel" class="link" type="button">Cancel</button>
+      <strong id="sheetTitle">New entry</strong>
+      <button id="btnDelete" class="link link-danger" type="button" hidden>Delete</button>
     </header>
 
     <div class="seg" id="typeSeg">
-      <button type="button" data-type="expense" class="is-active">支出</button>
-      <button type="button" data-type="income">收入</button>
+      <button type="button" data-type="expense" class="is-active">Expense</button>
+      <button type="button" data-type="income">Income</button>
     </div>
 
     <div class="amount-row">
@@ -80,12 +80,12 @@
 
     <div class="fields">
       <label class="field">
-        <span>日期</span>
+        <span>Date</span>
         <input type="date" id="fDate">
       </label>
       <label class="field">
-        <span>备注</span>
-        <input type="text" id="fNote" maxlength="60" placeholder="可选" autocomplete="off">
+        <span>Note</span>
+        <input type="text" id="fNote" maxlength="60" placeholder="Optional" autocomplete="off">
       </label>
     </div>
 
@@ -101,10 +101,10 @@
       <button type="button" data-key="9">9</button>
       <button type="button" data-key=".">.</button>
       <button type="button" data-key="0">0</button>
-      <button type="button" data-key="del" class="key-fn" aria-label="删除一位">⌫</button>
+      <button type="button" data-key="del" class="key-fn" aria-label="Delete digit">⌫</button>
     </div>
 
-    <button id="btnSave" class="primary" type="button">保存</button>
+    <button id="btnSave" class="primary" type="button">Save</button>
   </div>
 </div>
 

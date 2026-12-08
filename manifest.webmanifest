@@ -1,8 +1,8 @@
 {
-  "name": "记账",
-  "short_name": "记账",
-  "description": "本地优先的极简记账 App：支出、收入、分类统计、备份导入导出。",
-  "lang": "zh-CN",
+  "name": "Ledger",
+  "short_name": "Ledger",
+  "description": "A quiet, local-first ledger: expenses, income, category insights and JSON backups.",
+  "lang": "en",
   "start_url": "./index.html",
   "scope": "./",
   "id": "./",

@@ -7,7 +7,7 @@ import {
   addEntry, updateEntry, deleteEntry, getEntry, clearAll,
   allEntries, byMonth, dayGroups, monthStats, categoryBreakdown, trend,
   exportJSON, importJSON, load,
-  todayISO, todayMonth, shiftMonthKey, monthLabelCN, dayLabelCN,
+  todayISO, todayMonth, shiftMonthKey, monthLabel, dayLabel,
   fmtMoney, parseAmountToCents, categoryOf
 } from './store.js';
 
@@ -53,7 +53,7 @@ function toast(msg) {
 
 /* ---------------- 顶栏 / 导航 ---------------- */
 function renderChrome() {
-  const titles = { list: '明细', stats: '统计', me: '我的' };
+  const titles = { list: 'Entries', stats: 'Stats', me: 'Me' };
   $('#topbarTitle').textContent = titles[state.view];
   $('#view-list').hidden = state.view !== 'list';
   $('#view-stats').hidden = state.view !== 'stats';
@@ -86,21 +86,21 @@ function renderList() {
 
   const head = `
     <div class="monthbar">
-      <button class="month-nav-btn" type="button" data-nav="prev" aria-label="上个月">‹</button>
-      <div class="month-label">${monthLabelCN(state.month)}</div>
-      <button class="month-nav-btn" type="button" data-nav="next" aria-label="下个月" ${canNext ? '' : 'disabled'}>›</button>
+      <button class="month-nav-btn" type="button" data-nav="prev" aria-label="Previous month">‹</button>
+      <div class="month-label">${monthLabel(state.month)}</div>
+      <button class="month-nav-btn" type="button" data-nav="next" aria-label="Next month" ${canNext ? '' : 'disabled'}>›</button>
     </div>
     <div class="card summary">
       <div class="summary-cell">
-        <div class="summary-k">收入</div>
+        <div class="summary-k">Income</div>
         <div class="summary-v income">${fmtMoney(income)}</div>
       </div>
       <div class="summary-cell">
-        <div class="summary-k">支出</div>
+        <div class="summary-k">Expense</div>
         <div class="summary-v expense">${fmtMoney(expense)}</div>
       </div>
       <div class="summary-cell">
-        <div class="summary-k">结余</div>
+        <div class="summary-k">Net</div>
         <div class="summary-v">${fmtMoney(balance)}</div>
       </div>
     </div>`;
@@ -109,8 +109,8 @@ function renderList() {
     $('#view-list').innerHTML = head + `
       <div class="empty">
         <span class="empty-icon">${icon('receipt', 44)}</span>
-        <div class="empty-title">这个月还没有记录</div>
-        <div class="empty-sub">点左下角的 ＋ 记第一笔<br>支持支出与收入，数据只存在这台手机里</div>
+        <div class="empty-title">No entries this month</div>
+        <div class="empty-sub">Tap ＋ at the bottom left to add one<br>Income and expense, stored only on this phone</div>
       </div>`;
     bindListNav();
     return;
@@ -119,8 +119,8 @@ function renderList() {
   const body = groups.map((g) => `
     <div class="day-group">
       <div class="day-head">
-        <span>${dayLabelCN(g.date)}</span>
-        <span class="day-sum">${g.expense ? `支出 ${fmtMoney(g.expense)}` : ''}${g.expense && g.income ? ' · ' : ''}${g.income ? `收入 ${fmtMoney(g.income)}` : ''}</span>
+        <span>${dayLabel(g.date)}</span>
+        <span class="day-sum">${g.expense ? `Spent ${fmtMoney(g.expense)}` : ''}${g.expense && g.income ? ' · ' : ''}${g.income ? `Received ${fmtMoney(g.income)}` : ''}</span>
       </div>
       <div class="entry-list">${g.items.map(entryRow).join('')}</div>
     </div>`).join('');
@@ -158,7 +158,7 @@ function donutSVG(breakdown) {
 
   const has = breakdown.items.length > 0;
   return `
-    <svg class="donut" viewBox="0 0 168 168" role="img" aria-label="分类占比">
+    <svg class="donut" viewBox="0 0 168 168" role="img" aria-label="Share by category">
       <circle cx="84" cy="84" r="${R}" stroke="var(--sep)"></circle>
       ${has ? rings : ''}
     </svg>`;
@@ -189,20 +189,20 @@ function renderStats() {
 
   $('#view-stats').innerHTML = `
     <div class="monthbar">
-      <button class="month-nav-btn" type="button" data-nav="prev" aria-label="上个月">‹</button>
-      <div class="month-label">${monthLabelCN(state.statsMonth)}</div>
-      <button class="month-nav-btn" type="button" data-nav="next" aria-label="下个月" ${canNext ? '' : 'disabled'}>›</button>
+      <button class="month-nav-btn" type="button" data-nav="prev" aria-label="Previous month">‹</button>
+      <div class="month-label">${monthLabel(state.statsMonth)}</div>
+      <button class="month-nav-btn" type="button" data-nav="next" aria-label="Next month" ${canNext ? '' : 'disabled'}>›</button>
     </div>
 
     <div class="card stats-card">
       <div class="stats-head">
-        <span class="stats-title">支出构成</span>
-        <span class="stats-total">合计 ${fmtMoney(expense)}</span>
+        <span class="stats-title">Spending by category</span>
+        <span class="stats-total">Total ${fmtMoney(expense)}</span>
       </div>
       ${bd.items.length === 0 ? `
         <div class="empty" style="padding:32px 0 28px">
-          <div class="empty-title">本月还没有支出</div>
-          <div class="empty-sub">记几笔之后这里会出现分类占比</div>
+          <div class="empty-title">No spending yet</div>
+          <div class="empty-sub">Add a few entries to see the breakdown</div>
         </div>` : `
         <div class="donut-wrap">${donutSVG(bd)}</div>
         <div class="legend">${rows}</div>`}
@@ -210,18 +210,18 @@ function renderStats() {
 
     <div class="card stats-card">
       <div class="stats-head">
-        <span class="stats-title">收支概览</span>
-        <span class="stats-total">结余 ${fmtMoney(balance)}</span>
+        <span class="stats-title">Income &amp; expense</span>
+        <span class="stats-total">Net ${fmtMoney(balance)}</span>
       </div>
       <div class="legend">
         <div class="legend-row">
           <span class="legend-dot" style="background:var(--income)"></span>
-          <span class="legend-name">收入</span>
+          <span class="legend-name">Income</span>
           <span class="legend-amt" style="color:var(--income)">+${fmtMoney(income)}</span>
         </div>
         <div class="legend-row">
           <span class="legend-dot" style="background:var(--expense)"></span>
-          <span class="legend-name">支出</span>
+          <span class="legend-name">Expense</span>
           <span class="legend-amt" style="color:var(--expense)">-${fmtMoney(expense)}</span>
         </div>
       </div>
@@ -229,7 +229,7 @@ function renderStats() {
 
     <div class="card stats-card">
       <div class="stats-head">
-        <span class="stats-title">近 6 个月支出</span>
+        <span class="stats-title">Spending, last 6 months</span>
       </div>
       <div class="trend">${bars}</div>
     </div>`;
@@ -249,47 +249,47 @@ function renderStats() {
 function renderMe() {
   const total = allEntries().length;
   $('#view-me').innerHTML = `
-    <div class="group-title">数据</div>
+    <div class="group-title">Data</div>
     <div class="setting-group">
       <button class="setting-row" type="button" data-action="export">
         <span class="setting-icon">${icon('download', 20)}</span>
-        <span class="setting-label">导出备份</span>
+        <span class="setting-label">Export backup</span>
         <span class="setting-value">JSON</span>
       </button>
       <button class="setting-row" type="button" data-action="import">
         <span class="setting-icon">${icon('upload', 20)}</span>
-        <span class="setting-label">导入备份</span>
-        <span class="setting-value">合并</span>
+        <span class="setting-label">Import backup</span>
+        <span class="setting-value">Merge</span>
       </button>
       <button class="setting-row danger" type="button" data-action="clear">
         <span class="setting-icon">${icon('trash', 20)}</span>
-        <span class="setting-label">清空全部记录</span>
-        <span class="setting-value">${total} 笔</span>
+        <span class="setting-label">Clear all entries</span>
+        <span class="setting-value">${total} entries</span>
       </button>
     </div>
 
-    <div class="group-title">关于</div>
+    <div class="group-title">About</div>
     <div class="setting-group">
       <div class="setting-row">
         <span class="setting-icon">${icon('home', 20)}</span>
-        <span class="setting-label">添加到主屏幕</span>
-        <span class="setting-value">Safari 分享菜单</span>
+        <span class="setting-label">Add to Home Screen</span>
+        <span class="setting-value">Safari share menu</span>
       </div>
       <div class="setting-row">
         <span class="setting-icon">${icon('lock', 20)}</span>
-        <span class="setting-label">存储方式</span>
-        <span class="setting-value">仅本机</span>
+        <span class="setting-label">Storage</span>
+        <span class="setting-value">This device</span>
       </div>
       <div class="setting-row">
         <span class="setting-icon">${icon('info', 20)}</span>
-        <span class="setting-label">版本</span>
+        <span class="setting-label">Version</span>
         <span class="setting-value">${APP_VERSION}</span>
       </div>
     </div>
 
     <div class="card about-box">
-      所有账目只保存在这台设备的浏览器存储里，不上传任何服务器。
-      换手机或清理浏览器数据前，请先用「导出备份」保存一份 JSON 文件。
+      Everything is kept in this browser only — nothing is uploaded anywhere.
+      Export a JSON backup before switching phones or clearing browser data.
     </div>`;
 }
 
@@ -305,7 +305,7 @@ function formatDisplayAmount(str) {
 
 function renderSheet() {
   const d = state.draft;
-  $('#sheetTitle').textContent = state.editingId ? '编辑' : '记一笔';
+  $('#sheetTitle').textContent = state.editingId ? 'Edit entry' : 'New entry';
   $('#btnDelete').hidden = !state.editingId;
   $('#amountValue').textContent = formatDisplayAmount(d.amount);
   $('#fDate').value = d.date;
@@ -383,7 +383,7 @@ function saveSheet() {
   const d = state.draft;
   const cents = parseAmountToCents(d.amount);
   if (cents <= 0) {
-    toast('请先输入金额');
+    toast('Enter an amount first');
     return;
   }
   try {
@@ -397,27 +397,27 @@ function saveSheet() {
       });
     }
   } catch (err) {
-    toast(err.message || '保存失败');
+    toast(err.message || 'Could not save');
     return;
   }
   state.month = d.date.slice(0, 7);
   closeSheet();
   renderList();
   if (state.view === 'stats') renderStats();
-  toast(state.editingId ? '已更新' : '已记下');
+  toast(state.editingId ? 'Updated' : 'Saved');
 }
 
 /* ---------------- 数据操作 ---------------- */
 async function doExport() {
   const text = exportJSON();
   const stamp = todayISO().replace(/-/g, '');
-  const name = `记账备份-${stamp}.json`;
+  const name = `ledger-backup-${stamp}.json`;
   try {
     // iOS 上「分享文件」比 a[download] 可靠，优先用系统分享面板
     const file = new File([text], name, { type: 'application/json' });
     if (navigator.canShare && navigator.canShare({ files: [file] })) {
       await navigator.share({ files: [file], title: name });
-      toast('备份已生成');
+      toast('Backup created');
       return;
     }
     const blob = new Blob([text], { type: 'application/json' });
@@ -429,10 +429,10 @@ async function doExport() {
     a.click();
     a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 4000);
-    toast('备份已生成');
+    toast('Backup created');
   } catch (err) {
     if (err && err.name === 'AbortError') return;
-    toast('导出失败，可以试试用桌面浏览器打开');
+    toast('Export failed — try a desktop browser');
   }
 }
 
@@ -450,12 +450,12 @@ function handleImportFile(file) {
       renderMe();
       renderList();
       renderStats();
-      toast(added > 0 ? `已导入 ${added} 笔` : '没有新的记录');
+      toast(added > 0 ? `Imported ${added} entries` : 'Nothing new to import');
     } catch (err) {
-      toast(err.message || '导入失败');
+      toast(err.message || 'Import failed');
     }
   };
-  reader.onerror = () => toast('读取文件失败');
+  reader.onerror = () => toast('Could not read the file');
   reader.readAsText(file);
 }
 
@@ -488,13 +488,13 @@ function initEvents() {
     }
 
     if (e.target.closest('#btnDelete')) {
-      const ok = globalThis.confirm?.('删除这笔记录？');
+      const ok = globalThis.confirm?.('Delete this entry?');
       if (!ok || !state.editingId) return;
       deleteEntry(state.editingId);
       closeSheet();
       renderList();
       renderStats();
-      toast('已删除');
+      toast('Deleted');
       return;
     }
 
@@ -533,13 +533,13 @@ function initEvents() {
     if (action === 'export') return void doExport();
     if (action === 'import') return doImport();
     if (action === 'clear') {
-      const ok = globalThis.confirm?.(`将删除全部 ${allEntries().length} 笔记录，且无法恢复。确定吗？`);
+      const ok = globalThis.confirm?.(`Delete all ${allEntries().length} entries? This can't be undone.`);
       if (!ok) return;
       clearAll();
       renderMe();
       renderList();
       renderStats();
-      toast('已清空');
+      toast('Cleared');
     }
   });
 

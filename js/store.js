@@ -5,26 +5,26 @@
  */
 
 export const STORAGE_KEY = 'jizhang.v1';
-export const APP_VERSION = '1.0.0';
+export const APP_VERSION = '1.1.0';
 
 export const CATEGORIES = {
   expense: [
-    { id: 'food', name: '餐饮', emoji: '🍜' },
-    { id: 'traffic', name: '交通', emoji: '🚌' },
-    { id: 'shopping', name: '购物', emoji: '🛍️' },
-    { id: 'housing', name: '居住', emoji: '🏠' },
-    { id: 'fun', name: '娱乐', emoji: '🎮' },
-    { id: 'health', name: '医疗', emoji: '💊' },
-    { id: 'study', name: '学习', emoji: '📚' },
-    { id: 'gift', name: '人情', emoji: '🧧' },
-    { id: 'other', name: '其他', emoji: '✨' }
+    { id: 'food', name: 'Food', emoji: '🍜' },
+    { id: 'traffic', name: 'Transport', emoji: '🚌' },
+    { id: 'shopping', name: 'Shopping', emoji: '🛍️' },
+    { id: 'housing', name: 'Housing', emoji: '🏠' },
+    { id: 'fun', name: 'Fun', emoji: '🎮' },
+    { id: 'health', name: 'Health', emoji: '💊' },
+    { id: 'study', name: 'Study', emoji: '📚' },
+    { id: 'gift', name: 'Gifts', emoji: '🧧' },
+    { id: 'other', name: 'Other', emoji: '✨' }
   ],
   income: [
-    { id: 'salary', name: '工资', emoji: '💰' },
-    { id: 'bonus', name: '奖金', emoji: '🎁' },
-    { id: 'invest', name: '理财', emoji: '📈' },
-    { id: 'parttime', name: '兼职', emoji: '💼' },
-    { id: 'other-in', name: '其他', emoji: '✨' }
+    { id: 'salary', name: 'Salary', emoji: '💰' },
+    { id: 'bonus', name: 'Bonus', emoji: '🎁' },
+    { id: 'invest', name: 'Investments', emoji: '📈' },
+    { id: 'parttime', name: 'Side gig', emoji: '💼' },
+    { id: 'other-in', name: 'Other', emoji: '✨' }
   ]
 };
 
@@ -72,22 +72,23 @@ export function shiftMonthKey(monthKey, delta) {
   return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}`;
 }
 
-export function monthLabelCN(monthKey) {
+export function monthLabel(monthKey) {
   const [y, m] = monthKey.split('-').map(Number);
-  return `${y}年${m}月`;
+  return `${MONTHS[m - 1]} ${y}`;
 }
 
-const WEEKDAYS = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
-export function dayLabelCN(isoDate) {
+export function dayLabel(isoDate) {
   const [y, m, d] = isoDate.split('-').map(Number);
   const date = new Date(y, m - 1, d);
   const today = todayISO();
   const yesterday = todayISO(new Date(Date.now() - 86400000));
-  let prefix = `${m}月${d}日 ${WEEKDAYS[date.getDay()]}`;
-  if (isoDate === today) prefix = `今天 · ${prefix}`;
-  else if (isoDate === yesterday) prefix = `昨天 · ${prefix}`;
-  return prefix;
+  let label = `${WEEKDAYS[date.getDay()]}, ${MONTHS[m - 1]} ${d}`;
+  if (isoDate === today) label = `Today · ${label}`;
+  else if (isoDate === yesterday) label = `Yesterday · ${label}`;
+  return label;
 }
 
 export function fmtMoney(cents) {
@@ -162,7 +163,7 @@ function persist() {
     s.setItem(STORAGE_KEY, JSON.stringify({ version: 1, app: 'jizhang', entries: state.entries }));
   } catch (err) {
     // 存储写满（iOS 隐私模式等）时不静默吞掉错误，交给上层提示
-    throw new Error('本地存储写入失败，可能是空间不足或处于无痕模式');
+    throw new Error('Could not write to local storage — it may be full or in private mode');
   }
 }
 
@@ -195,7 +196,7 @@ export function addEntry(input) {
     createdAt: Date.now(),
     updatedAt: Date.now()
   });
-  if (!isValidEntry(entry)) throw new Error('记录数据不合法');
+  if (!isValidEntry(entry)) throw new Error('Invalid entry data');
   state.entries.push(entry);
   persist();
   return entry;
@@ -203,9 +204,9 @@ export function addEntry(input) {
 
 export function updateEntry(id, patch) {
   const e = getEntry(id);
-  if (!e) throw new Error('记录不存在');
+  if (!e) throw new Error('Entry not found');
   const next = normalizeEntry({ ...e, ...patch, id: e.id, createdAt: e.createdAt, updatedAt: Date.now() });
-  if (!isValidEntry(next)) throw new Error('记录数据不合法');
+  if (!isValidEntry(next)) throw new Error('Invalid entry data');
   Object.assign(e, next);
   persist();
   return e;
@@ -269,7 +270,7 @@ export function trend(count = 6, endMonth = todayMonth()) {
   for (let i = count - 1; i >= 0; i--) {
     const key = shiftMonthKey(endMonth, -i);
     const st = monthStats(key);
-    out.push({ month: key, label: `${Number(key.slice(5))}月`, income: st.income, expense: st.expense });
+    out.push({ month: key, label: MONTHS[Number(key.slice(5)) - 1], income: st.income, expense: st.expense });
   }
   return out;
 }
@@ -307,10 +308,10 @@ export function importJSON(text) {
   try {
     data = JSON.parse(text);
   } catch {
-    throw new Error('不是有效的 JSON 文件');
+    throw new Error('Not a valid JSON file');
   }
   const list = Array.isArray(data) ? data : data?.entries;
-  if (!Array.isArray(list)) throw new Error('文件里没有找到 entries 列表');
+  if (!Array.isArray(list)) throw new Error('No entries list found in this file');
   if (!state.loaded) load();
   const known = new Set(state.entries.map((e) => e.id));
   let added = 0;
