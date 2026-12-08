@@ -1,0 +1,22 @@
+<!doctype html><html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>记一笔 · 排版预览</title><link rel="stylesheet" href="./preview.css">
+<style>
+  .list { display: flex; flex-direction: column; gap: 12px; margin-top: 8px; }
+  .item { display: block; text-decoration: none; color: inherit; background: var(--card); border-radius: 14px; padding: 16px 18px; }
+  .item b { display: block; font-size: 17px; margin-bottom: 4px; }
+  .item span { font-size: 13.5px; color: var(--muted); line-height: 1.5; }
+  h1 { font-size: 26px; margin: 18px 0 4px; }
+  p.sub { color: var(--muted); font-size: 14px; margin: 0; }
+</style>
+</head><body>
+<div class="sheet">
+  <h1>记一笔 · 三种排版</h1>
+  <p class="sub">静态预览稿，用真实主题变量绘制，浅色/深色都会跟随。</p>
+  <div class="list">
+    <a class="item" href="./a.html"><b>A · 系统表单</b><span>标题栏（取消 / 记一笔 / 保存）+ 分组卡片，最接近 iOS 系统「新建」类界面。</span></a>
+    <a class="item" href="./b.html"><b>B · 计算器</b><span>金额居中放大、分类变横向胶囊、键盘占满下半屏、底部大保存按钮。</span></a>
+    <a class="item" href="./c.html"><b>C · 紧凑</b><span>纵向最省空间：分类一行十字、日期备注并排、键盘无底板。</span></a>
+  </div>
+</div>
+</body></html>

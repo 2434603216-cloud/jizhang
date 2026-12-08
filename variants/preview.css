@@ -1,0 +1,97 @@
+/* 记一笔 · 三种排版预览（共用主题变量） */
+:root {
+  color-scheme: light dark;
+  --bg: #F5F2EA; --card: #FBF9F3; --card-2: #EFEBE1;
+  --text: #2A2721; --muted: #6E685C; --sep: rgba(42, 39, 33, 0.12);
+  --accent: #96632F; --accent-soft: rgba(150, 99, 47, 0.12); --accent-contrast: #FAF8F2;
+  --income: #3E6B52; --expense: #9A4B3C;
+  --press: rgba(42, 39, 33, 0.06);
+  --glass-bg: rgba(251, 249, 243, 0.52);
+  --glass-border: rgba(255, 255, 255, 0.55);
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  --safe-t: env(safe-area-inset-top, 0px);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0E131A; --card: #151B23; --card-2: #1B222C;
+    --text: #E6E9EE; --muted: #99A3B2; --sep: rgba(230, 233, 238, 0.12);
+    --accent: #8FA8C9; --accent-soft: rgba(143, 168, 201, 0.15); --accent-contrast: #0E131A;
+    --income: #7FB394; --expense: #D08D7C;
+    --press: rgba(230, 233, 238, 0.08);
+    --glass-bg: rgba(21, 27, 35, 0.46);
+    --glass-border: rgba(255, 255, 255, 0.10);
+  }
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; }
+body {
+  background: var(--bg); color: var(--text);
+  font: 16px/1.4 -apple-system, BlinkMacSystemFont, "SF Pro SC", "PingFang SC", "Helvetica Neue", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  display: flex; justify-content: center;
+}
+.sheet {
+  width: 100%; max-width: 430px; min-height: 100dvh;
+  padding: calc(var(--safe-t) + 8px) 16px calc(var(--safe-b) + 12px);
+  display: flex; flex-direction: column; gap: 14px;
+}
+button { font: inherit; color: inherit; border: none; background: none; cursor: pointer; }
+.muted { color: var(--muted); }
+
+/* 通用：顶部导航 */
+.nav { display: flex; align-items: center; justify-content: space-between; height: 44px; }
+.nav strong { font-size: 17px; font-weight: 600; }
+.nav .link { color: var(--accent); font-size: 17px; padding: 4px; }
+.nav .save-link { font-weight: 650; }
+
+/* 通用：金额 */
+.amount { display: flex; align-items: baseline; justify-content: center; gap: 4px; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+.amount .cur { font-size: 24px; color: var(--muted); font-weight: 600; }
+.amount .num { font-size: 52px; font-weight: 700; line-height: 1.1; }
+
+/* 通用：分段 */
+.seg { display: flex; background: var(--card-2); border-radius: 11px; padding: 3px; }
+.seg button { flex: 1; padding: 8px 0; border-radius: 9px; font-size: 14.5px; color: var(--muted); }
+.seg button.on { background: var(--card); color: var(--text); font-weight: 650; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+
+/* 通用：分类网格 */
+.grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.cat { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 2px 8px; border-radius: 12px; font-size: 12px; color: var(--text); background: var(--card-2); }
+.cat .e { font-size: 20px; line-height: 1.1; }
+.cat.on { background: var(--accent-soft); color: var(--accent); font-weight: 600; box-shadow: inset 0 0 0 1.5px var(--accent); }
+.cat.on.flat { box-shadow: none; }
+
+/* ---------- A · 系统表单 ---------- */
+.va .card { background: var(--card); border-radius: 12px; padding: 10px; }
+.va .rows { padding: 0; }
+.va .row { display: flex; justify-content: space-between; align-items: center; padding: 13px 14px; border-bottom: 0.5px solid var(--sep); font-size: 16px; }
+.va .row:last-child { border-bottom: none; }
+.va .row .val { color: var(--muted); }
+.va .keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.va .keypad button { height: 46px; border-radius: 10px; background: var(--card-2); font-size: 21px; }
+.va .keypad .fn { font-size: 17px; }
+
+/* ---------- B · 计算器 ---------- */
+.vb .amount .num { font-size: 64px; }
+.vb .chips { display: flex; gap: 8px; overflow-x: auto; padding: 2px 2px 6px; }
+.vb .chip { flex: none; padding: 8px 12px; border-radius: 100px; background: var(--card-2); font-size: 14px; color: var(--muted); }
+.vb .chip.on { background: var(--accent); color: var(--accent-contrast); font-weight: 600; }
+.vb .pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: auto; }
+.vb .pad button { height: 62px; border-radius: 18px; background: var(--card-2); font-size: 26px; }
+.vb .save { margin-top: 10px; height: 54px; border-radius: 16px; background: var(--accent); color: var(--accent-contrast); font-size: 17px; font-weight: 650; }
+
+/* ---------- C · 紧凑 ---------- */
+.vc .headline { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
+.vc .amount small { font-size: 15px; color: var(--muted); }
+.vc .seg.small { width: 132px; }
+.vc .seg.small button { padding: 6px 0; font-size: 13px; }
+.vc .grid { grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.vc .cat { background: transparent; padding: 8px 1px 6px; }
+.vc .cat.on { background: var(--accent-soft); }
+.vc .inline-fields { display: flex; gap: 10px; }
+.vc .field { flex: 1; background: var(--card-2); border-radius: 10px; padding: 9px 12px; font-size: 14px; }
+.vc .field span { color: var(--muted); margin-right: 6px; }
+.vc .pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+.vc .pad button { height: 48px; font-size: 22px; border-radius: 10px; }
+.vc .pad button:active { background: var(--press); }
+.vc .save { height: 50px; border-radius: 14px; background: var(--accent); color: var(--accent-contrast); font-size: 16px; font-weight: 650; }
