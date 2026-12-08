@@ -5,13 +5,27 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <title>记账</title>
 <meta name="description" content="本地优先的极简记账 App，支持分类统计、导入导出，可添加到 iOS 主屏幕离线使用。">
-<meta name="theme-color" content="#F5F2EA" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0E131A" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#F5F2EA" id="themeColor">
+<meta name="color-scheme" content="light dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="记账">
 <meta name="format-detection" content="telephone=no">
+<script>
+  /* iOS 忽略 theme-color 的 media 查询、只认第一个标签，所以用 JS 跟随系统外观 */
+  (function () {
+    var meta = document.getElementById('themeColor');
+    if (!meta || !window.matchMedia) return;
+    var mq = window.matchMedia('(prefers-color-scheme: dark)');
+    var apply = function () {
+      meta.setAttribute('content', mq.matches ? '#0E131A' : '#F5F2EA');
+    };
+    apply();
+    if (mq.addEventListener) mq.addEventListener('change', apply);
+    else if (mq.addListener) mq.addListener(apply);
+  })();
+</script>
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./icons/icon-180.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
